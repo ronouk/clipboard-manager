@@ -19,6 +19,8 @@ import {
   Trash2,
   Edit,
   Link,
+  Code,
+  FileText,
   Check,
   User,
 } from 'lucide-react'
@@ -586,15 +588,24 @@ function ClipboardItemCard({
 
   const displayText = isExpanded ? item.text : item.text.length > 200 ? item.text.slice(0, 200) + '…' : item.text
   const hasUrl = isUrl(item.text)
+  const isCode =
+    /\b(const|let|var|function|return|print|import|export)\b/.test(item.text) ||
+    /\b\w+\s*=\s*\w/.test(item.text) ||
+    /[{}\[\]]/.test(item.text)
   const tags = item.tags ?? []
   const isBookmarked = !!item.bookmarked
 
   const getTypeLabel = () => {
     if (hasUrl) return 'URL'
+    if (isCode) return 'Code'
     return 'Text'
   }
 
-  const typeColor = hasUrl ? 'text-info bg-info-light border-info' : 'text-text-muted bg-surface border-border'
+  const typeColor = hasUrl
+    ? 'text-[var(--color-info)] bg-[var(--color-info-light)] border-[var(--color-info-light)]'
+    : isCode
+      ? 'text-[var(--color-danger)] bg-[var(--color-danger-light)] border-[var(--color-danger-light)]'
+      : 'text-[var(--color-accent)] bg-[var(--color-accent-light)] border-[var(--color-accent-light)]'
 
   return (
     <div
@@ -670,7 +681,13 @@ function ClipboardItemCard({
           </span>
           <span>{item.text.length} chars</span>
           <span className={`badge ${typeColor}`}>
-            {hasUrl ? <Link className="w-3 h-3" /> : <span className="w-3 h-3 text-current block" />}
+            {hasUrl ? (
+              <Link className="w-3 h-3" />
+            ) : isCode ? (
+              <Code className="w-3 h-3" />
+            ) : (
+              <FileText className="w-3 h-3" />
+            )}
             {getTypeLabel()}
           </span>
           {item.source === 'synced' && (
@@ -904,7 +921,11 @@ export default function App() {
       if (activeTag && !item.tags?.includes(activeTag)) return false
       // Issue #11: Code filter should show code content, text filter should show text content
       if (activeFilterType === 'code') {
-        if (!/[\{\}\(\);=]/.test(item.text) && !isUrl(item.text)) return false
+        const isCode =
+          /\b(const|let|var|function|return|print|import|export)\b/.test(item.text) ||
+          /\b\w+\s*=\s*\w/.test(item.text) ||
+          /[{}\[\]]/.test(item.text)
+        if (!isCode || isUrl(item.text)) return false
       } else if (activeFilterType === 'url') {
         if (!isUrl(item.text)) return false
       } else if (activeFilterType === 'text') {
@@ -1068,8 +1089,8 @@ export default function App() {
       </header>
 
       {/* Search Bar */}
-      <div className="bg-[var(--color-bg-primary)] border-b border-[var(--color-border)] px-4 sm:px-6 lg:px-8 py-3">
-        <div className="max-w-xl mx-auto">
+      <div className="bg-[var(--color-bg-primary)] border-b border-[var(--color-border)] px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-xl md:max-w-3xl mx-auto">
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg
@@ -1086,7 +1107,7 @@ export default function App() {
             </div>
             <input
               type="search"
-              className="input pl-10 max-w-md"
+              className="input pl-10 max-w-md md:max-w-none"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search clipboard history…"
@@ -1102,7 +1123,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
             <button
               onClick={() => setFilterType(null)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
@@ -1115,34 +1136,31 @@ export default function App() {
             </button>
             <button
               onClick={() => setFilterType('text')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-text-primary hover:bg-[var(--color-bg-hover)] transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                 activeFilterType === 'text'
-                  ? 'bg-accent-light text-accent border-[var(--color-border-strong)]'
-                  : ''
+                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                  : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
               }`}
-              aria-pressed={activeFilterType === 'text'}
             >
               Text
             </button>
             <button
               onClick={() => setFilterType('url')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-text-primary hover:bg-[var(--color-bg-hover)] transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                 activeFilterType === 'url'
-                  ? 'bg-accent-light text-accent border-[var(--color-border-strong)]'
-                  : ''
+                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                  : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
               }`}
-              aria-pressed={activeFilterType === 'url'}
             >
               URL
             </button>
             <button
               onClick={() => setFilterType('code')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-text-primary hover:bg-[var(--color-bg-hover)] transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                 activeFilterType === 'code'
-                  ? 'bg-accent-light text-accent border-[var(--color-border-strong)]'
-                  : ''
+                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                  : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
               }`}
-              aria-pressed={activeFilterType === 'code'}
             >
               Code
             </button>
@@ -1150,7 +1168,7 @@ export default function App() {
         </div>
       </div>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 overflow-y-auto min-h-[calc(100vh-200px)]">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 min-h-[calc(100vh-200px)]">
         {aboutOpen !== 'about' && (
           <>
             {/* Active tag filter banner */}
