@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import React from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import {
   Copy,
   Pencil,
@@ -11,15 +12,19 @@ import {
   Cloud,
   Clock,
   Bookmark,
-  Search,
   Tag,
   X,
   Plus,
+  MoreVertical,
+  Trash2,
+  Edit,
+  Link,
+  Check,
+  User,
 } from 'lucide-react'
 import { useClipboard } from './contexts/ClipboardContext'
 import { useAuth } from './contexts/AuthContext'
 import { useTheme } from './contexts/ThemeContext'
-import { ClipboardItemCard } from './components/ClipboardItemCard'
 import { TagDialog } from './components/TagDialog'
 import { Toast } from './components/Toast'
 import type { ClipboardItem } from './types'
@@ -27,6 +32,41 @@ import { isSecureContext } from './services/clipboard-service'
 import { isUrl } from './utils/format'
 
 type Page = 'home' | 'bookmarks' | 'about'
+
+// ========== Tooltip Component ==========
+function Tooltip({ children, label }: { children: React.ReactElement; label: string }) {
+  const [visible, setVisible] = useState(false)
+  const showTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const hideTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const show = () => {
+    if (hideTimeout.current) clearTimeout(hideTimeout.current)
+    showTimeout.current = setTimeout(() => setVisible(true), 300)
+  }
+
+  const hide = () => {
+    if (showTimeout.current) clearTimeout(showTimeout.current)
+    hideTimeout.current = setTimeout(() => setVisible(false), 100)
+  }
+
+  return (
+    <div
+      className="relative inline-block"
+      onMouseEnter={show}
+      onMouseLeave={hide}
+    >
+      {React.cloneElement(children as React.ReactElement, {
+        onMouseEnter: (e: React.MouseEvent) => { show(); children.props.onMouseEnter?.(e) },
+        onMouseLeave: (e: React.MouseEvent) => { hide(); children.props.onMouseLeave?.(e) },
+      })}
+      {visible && (
+        <div className="tooltip">
+          {label}
+        </div>
+      )}
+    </div>
+  )
+}
 
 // ========== Add Item Dialog ==========
 function AddItemDialog({
@@ -59,15 +99,25 @@ function AddItemDialog({
   if (!open) return null
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="add-item-title">
-      <div onClick={onClose} aria-hidden="true" />
-      <div>
-        <div>
-          <h2 id="add-item-title">Add item manually</h2>
-          <p>Type text below to save it as a new clipboard item.</p>
-        </div>
-        <div>
+    <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="add-item-title">
+      <div className="dialog-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="dialog-content">
+        <div className="p-6">
+          <div className="flex items-start gap-3 mb-4">
+            <div className="w-8 h-8 rounded-lg bg-accent-light flex items-center justify-center text-accent shrink-0">
+              <Plus className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 id="add-item-title" className="text-lg font-semibold text-text-primary">
+                Add item manually
+              </h2>
+              <p className="text-sm text-text-muted">
+                Type text below to save it as a new clipboard item.
+              </p>
+            </div>
+          </div>
           <textarea
+            className="textarea"
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={5}
@@ -75,26 +125,28 @@ function AddItemDialog({
             autoFocus
           />
           {itemTags.length > 0 && (
-            <div>
+            <div className="mt-4 flex flex-wrap gap-2">
               {itemTags.map((tag) => (
-                <div key={tag}>
-                  <span>{tag}</span>
+                <div key={tag} className="tag">
+                  {tag}
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
                       removeTag(tag)
                     }}
                     aria-label={`Remove tag ${tag}`}
+                    className="ml-2 p-1 hover:bg-text-muted/10 rounded"
                   >
-                    <X />
+                    <X className="w-3 h-3" />
                   </button>
                 </div>
               ))}
             </div>
           )}
-          <div>
-            <div>
+          <div className="mt-4">
+            <div className="flex gap-2">
               <input
+                className="input flex-1"
                 value={inputTags}
                 onChange={(e) => setInputTags(e.target.value)}
                 onKeyDown={(e) => {
@@ -103,25 +155,36 @@ function AddItemDialog({
                 placeholder="Add a tag and press Enter"
               />
               <button
+                className="btn-secondary disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={addTag}
                 disabled={!inputTags.trim() || itemTags.includes(inputTags.trim().toLowerCase())}
               >
-                <Plus />
+                <Plus className="w-4 h-4" />
                 <span>Add</span>
               </button>
             </div>
-            <p>Tags help you filter items later. Tap a tag on any item card to see all items with that tag.</p>
+            <p className="mt-1 text-xs text-text-muted">
+              Tags help you filter items later. Tap a tag on any item card to see all items with that tag.
+            </p>
           </div>
-          <div>
-            <button onClick={onClose}>Cancel</button>
+          <div className="mt-6 flex justify-end gap-2">
             <button
+              className="btn-secondary"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            <button
+              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={() => {
                 if (!text.trim()) return
                 onSave(text.trim(), itemTags)
                 onClose()
               }}
+              disabled={!text.trim()}
             >
-              <Plus /> Add item
+              <Plus className="w-4 h-4" />
+              <span>Add item</span>
             </button>
           </div>
         </div>
@@ -168,40 +231,50 @@ function EditItemDialog({
   if (!open) return null
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="edit-item-title">
-      <div onClick={onClose} aria-hidden="true" />
-      <div>
-        <div>
-          <h2 id="edit-item-title">Edit item</h2>
-        </div>
-        <div>
+    <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-item-title">
+      <div className="dialog-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="dialog-content">
+        <div className="p-6">
+          <div className="flex items-start gap-3 mb-4">
+            <div className="w-8 h-8 rounded-lg bg-info-light flex items-center justify-center text-info shrink-0">
+              <Pencil className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 id="edit-item-title" className="text-lg font-semibold text-text-primary">
+                Edit item
+              </h2>
+            </div>
+          </div>
           <textarea
+            className="textarea"
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={5}
             autoFocus
           />
           {itemTags.length > 0 && (
-            <div>
+            <div className="mt-4 flex flex-wrap gap-2">
               {itemTags.map((tag) => (
-                <div key={tag}>
-                  <span>{tag}</span>
+                <div key={tag} className="tag">
+                  {tag}
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
                       removeTag(tag)
                     }}
                     aria-label={`Remove tag ${tag}`}
+                    className="ml-2 p-1 hover:bg-text-muted/10 rounded"
                   >
-                    <X />
+                    <X className="w-3 h-3" />
                   </button>
                 </div>
               ))}
             </div>
           )}
-          <div>
-            <div>
+          <div className="mt-4">
+            <div className="flex gap-2">
               <input
+                className="input flex-1"
                 value={inputTags}
                 onChange={(e) => setInputTags(e.target.value)}
                 onKeyDown={(e) => {
@@ -210,25 +283,33 @@ function EditItemDialog({
                 placeholder="Add a tag and press Enter"
               />
               <button
+                className="btn-secondary disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={addTag}
                 disabled={!inputTags.trim() || itemTags.includes(inputTags.trim().toLowerCase())}
               >
-                <Plus />
+                <Plus className="w-4 h-4" />
                 <span>Add</span>
               </button>
             </div>
-            <p>Tags help you filter items later. Tap a tag on any item card to see all items with that tag.</p>
+            <p className="mt-1 text-xs text-text-muted">
+              Tags help you filter items later. Tap a tag on any item card to see all items with that tag.
+            </p>
           </div>
-          <div>
-            <button onClick={onClose}>Cancel</button>
+          <div className="mt-6 flex justify-end gap-2">
+            <button className="btn-secondary" onClick={onClose}>
+              Cancel
+            </button>
             <button
+              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={() => {
                 if (!text.trim()) return
                 onSave(text.trim(), itemTags)
                 onClose()
               }}
+              disabled={!text.trim()}
             >
-              <Plus /> Save changes
+              <Plus className="w-4 h-4" />
+              <span>Save changes</span>
             </button>
           </div>
         </div>
@@ -245,6 +326,7 @@ function ConfirmDialog({
   onClose,
   onConfirm,
   confirmLabel = 'Delete',
+  destructive = false,
 }: {
   open: boolean
   title: string
@@ -252,24 +334,37 @@ function ConfirmDialog({
   onClose: () => void
   onConfirm: () => void
   confirmLabel?: string
+  destructive?: boolean
 }) {
   if (!open) return null
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-      <div onClick={onClose} aria-hidden="true" />
-      <div>
-        <div>
-          <h2 id="confirm-title">{title}</h2>
-        </div>
-        <div>
-          <p>{message}</p>
-        </div>
-        <div>
-          <button onClick={onClose}>Cancel</button>
-          <button onClick={() => { onClose(); onConfirm() }}>
-            {confirmLabel}
-          </button>
+    <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div className="dialog-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="dialog-content">
+        <div className="p-6">
+          <div className="flex items-start gap-3 mb-4">
+            <div className="w-8 h-8 rounded-lg bg-danger-light flex items-center justify-center text-danger shrink-0">
+              <Trash2 className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 id="confirm-title" className="text-lg font-semibold text-text-primary">
+                {title}
+              </h2>
+            </div>
+          </div>
+          <p className="text-sm text-text-secondary mb-6">{message}</p>
+          <div className="flex justify-end gap-2">
+            <button className="btn-secondary" onClick={onClose}>
+              Cancel
+            </button>
+            <button
+              className={`btn ${destructive ? 'btn-danger' : 'btn-primary'}`}
+              onClick={() => { onClose(); onConfirm() }}
+            >
+              {confirmLabel}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -289,25 +384,351 @@ function ClipboardConfirmDialog({
   if (!open) return null
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="clipboard-confirm-title">
-      <div onClick={onClose} aria-hidden="true" />
-      <div>
-        <div>
-          <h2 id="clipboard-confirm-title">Grant clipboard access?</h2>
-        </div>
-        <div>
-          <p>
-            Allow Clipboard Manager to read your clipboard so copied items are
-            captured automatically while the app is open. You can change this
-            anytime in your browser settings.
+    <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="clipboard-confirm-title">
+      <div className="dialog-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="dialog-content">
+        <div className="p-6">
+          <div className="flex items-start gap-3 mb-4">
+            <div className="w-8 h-8 rounded-lg bg-info-light flex items-center justify-center text-info shrink-0">
+              <Copy className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 id="clipboard-confirm-title" className="text-lg font-semibold text-text-primary">
+                Grant clipboard access?
+              </h2>
+            </div>
+          </div>
+          <p className="text-sm text-text-secondary mb-6">
+            Allow Clipboard Manager to read your clipboard so copied items are captured automatically while
+            the app is open. You can change this anytime in your browser settings.
           </p>
+          <div className="flex justify-end gap-2">
+            <button className="btn-secondary" onClick={onClose}>
+              No
+            </button>
+            <button className="btn-primary" onClick={() => { onClose(); onConfirm() }}>
+              <Copy className="w-4 h-4" />
+              Grant clipboard access
+            </button>
+          </div>
         </div>
-        <div>
-          <button onClick={onClose}>No</button>
-          <button onClick={() => { onClose(); onConfirm() }}>
-            <Copy /> Grant clipboard access
+      </div>
+    </div>
+  )
+}
+
+// ========== About Page ==========
+function AboutPage({
+  goHome,
+}: {
+  goHome: () => void
+}) {
+  const features = [
+    {
+      icon: HardDrive,
+      title: 'Local-first storage',
+      description:
+        'Every copied item is stored securely in your browser. Nothing leaves your device unless you sign in to enable cloud sync.',
+    },
+    {
+      icon: Cloud,
+      title: 'Sync across devices',
+      description:
+        'Sign in with Google to enable cloud sync. Your clipboard history will be securely synced across all your devices.',
+    },
+    {
+      icon: Clock,
+      title: 'Auto-capture',
+      description:
+        'Items you copy are captured automatically while the app is open. Grant clipboard permission when prompted to enable auto-capture.',
+    },
+    {
+      icon: Pencil,
+      title: 'Add manually',
+      description:
+        'Add any text to your clipboard history with a single tap — perfect for notes, links, or anything you want to keep handy.',
+    },
+    {
+      icon: Bookmark,
+      title: 'Bookmarks',
+      description:
+        'Mark your most important items as bookmarks to keep them front and center whenever you need them.',
+    },
+    {
+      icon: Tag,
+      title: 'Tags',
+      description:
+        'Tag items with keywords to organize your clipboard history and find anything in seconds.',
+    },
+  ]
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
+      <div className="text-center">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-accent-light text-accent mb-4 shrink-0">
+          <HardDrive className="w-6 h-6" />
+        </div>
+        <h2 className="text-2xl font-bold text-text-primary mb-2">About Clipboard Manager</h2>
+        <p className="text-text-muted">
+          Clipboard Manager is your local-first clipboard companion — saving every copied item
+          securely in your browser so nothing ever slips away.
+        </p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {features.map((feature) => (
+          <div
+            key={feature.title}
+            className="card-hover p-6 flex flex-col gap-3 group"
+          >
+            <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center group-hover:bg-accent group-hover:text-white transition-colors duration-200">
+              <feature.icon className="w-5 h-5" />
+            </div>
+            <h3 className="font-semibold text-text-primary group-hover:text-text-primary">
+              {feature.title}
+            </h3>
+            <p className="text-sm text-text-muted leading-relaxed">
+              {feature.description}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex justify-center pt-4">
+        <button
+          className="btn-secondary"
+          onClick={goHome}
+        >
+          Back to clipboard
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ========== Item Card ==========
+function ClipboardItemCard({
+  item,
+  onCopy,
+  onEdit,
+  onDelete,
+  onToggleBookmark,
+}: {
+  item: ClipboardItem
+  onCopy: (e?: React.MouseEvent) => void
+  onEdit: () => void
+  onDelete: () => void
+  onToggleBookmark: () => void
+}) {
+  const [showMenu, setShowMenu] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [isExpanded, setIsExpanded] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [isMenuPositionedUpward, setMenuPositionedUpward] = useState(false)
+
+  useEffect(() => {
+    function handleClickOutside(e: globalThis.MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowMenu(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (showMenu && menuRef.current) {
+      const menuRect = menuRef.current.getBoundingClientRect()
+      const isNearBottom = menuRect.bottom > window.innerHeight - 10
+      setMenuPositionedUpward(isNearBottom)
+    }
+  }, [showMenu])
+
+  const handleCopy = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation()
+    onCopy()
+    setCopied(true)
+    if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
+    copyTimeoutRef.current = setTimeout(() => setCopied(false), 1600)
+  }
+
+  const handleEdit = () => {
+    setShowMenu(false)
+    onEdit()
+  }
+
+  const handleDelete = () => {
+    setShowMenu(false)
+    onDelete()
+  }
+
+  const handleBookmark = () => {
+    setShowMenu(false)
+    onToggleBookmark()
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      handleCopy()
+    }
+    if (e.key === 'Escape') {
+      setShowMenu(false)
+    }
+  }
+
+  const displayText = isExpanded ? item.text : item.text.length > 200 ? item.text.slice(0, 200) + '…' : item.text
+  const hasUrl = isUrl(item.text)
+  const tags = item.tags ?? []
+  const isBookmarked = !!item.bookmarked
+
+  const getTypeLabel = () => {
+    if (hasUrl) return 'URL'
+    return 'Text'
+  }
+
+  const typeColor = hasUrl ? 'text-info bg-info-light border-info' : 'text-text-muted bg-surface border-border'
+
+  return (
+    <div
+      ref={menuRef}
+      data-item-id={item.id}
+      role="button"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="card-hover p-5 group transition-transform duration-200 hover:bg-accent-light hover:-translate-y-1 cursor-pointer"
+      onClick={(e) => {
+        if (showMenu) {
+          setShowMenu(false)
+        } else {
+          handleCopy(e)
+        }
+      }}
+    >
+      <div className="flex flex-col gap-3 w-full">
+        {/* Content */}
+        <div className="flex items-start gap-2">
+          {copied ? (
+            <div className="flex items-center gap-2 text-info">
+              <Check className="w-4 h-4 flex-shrink-0" />
+              <span className="text-sm font-medium">Copied to clipboard</span>
+            </div>
+          ) : (
+            <p className="text-sm text-text-primary leading-relaxed break-words flex-1">{displayText}</p>
+          )}
+        </div>
+
+        {item.text.length > 200 && !copied && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              setIsExpanded(!isExpanded)
+            }}
+            className="text-xs font-medium text-accent hover:text-accent-hover"
+          >
+            {isExpanded ? 'Show less' : 'Show more'}
           </button>
+        )}
+
+        {/* Tags */}
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <button
+                key={tag}
+                onClick={(e) => {
+                  e.stopPropagation()
+                }}
+                className="tag text-xs"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Bookmarked badge */}
+        {isBookmarked && (
+          <div className="badge-badge bookmarked">
+            <Bookmark className="w-3 h-3" />
+            Bookmarked
+          </div>
+        )}
+
+        {/* Metadata */}
+        <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted">
+          <span className="flex items-center gap-1">
+            <Clock className="w-3 h-3" />
+            {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </span>
+          <span>{item.text.length} chars</span>
+          <span className={`badge ${typeColor}`}>
+            {hasUrl ? <Link className="w-3 h-3" /> : <span className="w-3 h-3 text-current block" />}
+            {getTypeLabel()}
+          </span>
+          {item.source === 'synced' && (
+            <span className="flex items-center gap-1">
+              <Cloud className="w-3 h-3" />
+              Synced
+            </span>
+          )}
         </div>
+      </div>
+
+      {/* Three-dot menu button */}
+      <div className="absolute top-4 right-4 z-50">
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            setShowMenu(!showMenu)
+          }}
+          aria-label="More options"
+          aria-expanded={showMenu}
+          className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center"
+        >
+          <MoreVertical className="w-4 h-4" />
+        </button>
+
+        {showMenu && (
+          <div
+            className={`menu-dropdown ${isMenuPositionedUpward ? 'menu-dropdown-upward' : ''}`}
+            style={{
+              bottom: isMenuPositionedUpward ? undefined : 'auto',
+              top: isMenuPositionedUpward ? 'auto' : undefined,
+            }}
+          >
+            <div className="px-3 py-2 border-b border-border/50">
+              <button
+                onClick={handleCopy}
+                className="menu-item"
+                aria-label={copied ? 'Copied!' : 'Copy'}
+              >
+                <Copy className="w-4 h-4" />
+                {copied ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+            <button onClick={handleEdit} className="menu-item">
+              <Edit className="w-4 h-4" />
+              Edit item
+            </button>
+            <button onClick={handleBookmark} className="menu-item">
+              <Bookmark className="w-4 h-4" />
+              {isBookmarked ? 'Remove bookmark' : 'Add to bookmark'}
+            </button>
+            <div className="h-[1px] bg-border my-1" />
+            <button onClick={handleDelete} className="menu-item menu-item-danger">
+              <Trash2 className="w-4 h-4" />
+              Delete item
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -343,6 +764,7 @@ export default function App() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false)
 
+  // Issue #9: Default page should be 'home', not 'about'
   const [aboutOpen, setAboutOpen] = useState<Page>(() => {
     try {
       const saved = localStorage.getItem('clipboard-manager:page')
@@ -480,10 +902,13 @@ export default function App() {
     return items.filter((item) => {
       if (aboutOpen === 'bookmarks' && !item.bookmarked) return false
       if (activeTag && !item.tags?.includes(activeTag)) return false
-      if (activeFilterType) {
-        if (activeFilterType === 'url' && !isUrl(item.text)) return false
-        if (activeFilterType === 'code' && !/[\{\}\(\);=]/.test(item.text)) return false
-        if (activeFilterType === 'text' && (isUrl(item.text) || /[\{\}\(\);=]/.test(item.text))) return false
+      // Issue #11: Code filter should show code content, text filter should show text content
+      if (activeFilterType === 'code') {
+        if (!/[\{\}\(\);=]/.test(item.text) && !isUrl(item.text)) return false
+      } else if (activeFilterType === 'url') {
+        if (!isUrl(item.text)) return false
+      } else if (activeFilterType === 'text') {
+        if (isUrl(item.text) || /[\{\}\(\);=]/.test(item.text)) return false
       }
       if (q && !item.text.toLowerCase().includes(q) && !item.tags?.some((t) => t.includes(q))) return false
       return true
@@ -492,97 +917,176 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <div>
-        <div>
-          <div>
-            <Moon aria-hidden="true" />
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-accent-light text-accent flex items-center justify-center animate-spin">
+            <Copy className="w-5 h-5" />
           </div>
-          <span>Loading…</span>
+          <span className="text-text-primary">Loading…</span>
         </div>
       </div>
     )
   }
 
   return (
-    <div>
+    <div className="min-h-screen flex flex-col">
       {/* Header */}
-      <header>
-        <div>
-          <button
-            onClick={goHome}
-            aria-label="Go to clipboard home"
-          >
-            <div>
-              <Copy />
-            </div>
-            <div>
-              <h1>Clipboard Manager</h1>
-            </div>
-          </button>
-
-          <div>
-            <button
-              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              aria-label="Toggle theme"
-            >
-              {resolvedTheme === 'dark' ? (
-                <Sun />
-              ) : (
-                <Moon />
-              )}
-            </button>
-
-            <button
-              onClick={() => {
-                const next = aboutOpen === 'bookmarks' ? 'home' : 'bookmarks'
-                setAboutOpen(next)
-              }}
-              aria-label="Bookmarks"
-              aria-pressed={aboutOpen === 'bookmarks'}
-            >
-              <Bookmark />
-              <span>Bookmarks</span>
-            </button>
-
-            {user ? (
-              <div>
-                <img
-                  src={user.photoURL || ''}
-                  alt={user.displayName || 'User'}
-                  onError={(e) => {
-                    e.currentTarget.src = ''
-                  }}
-                />
-                <button
-                  onClick={signOut}
-                  title="Sign out"
-                >
-                  <LogOut />
-                </button>
+      <header className="sticky top-0 z-[60] bg-[var(--color-bg-primary)] border-b border-[var(--color-border)] backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between py-[15px] min-h-[64px]">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 rounded-lg p-2 min-h-[48px] transition-colors hover:bg-[var(--color-accent)] hover:text-white">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-10 lg:h-10 rounded-lg bg-white border-[var(--color-accent)] dark:bg-[var(--color-accent)] dark:border-white flex items-center justify-center hover:bg-[var(--color-accent)] hover:border-white transition-colors">
+                  <Copy className="w-5 h-5 sm:w-6 sm:h-6 md:w-6 md:h-6 text-[var(--color-accent)] dark:text-white hover:text-white" />
+                </div>
+                <h1 className="text-base sm:text-lg md:text-xl lg:text-xl font-bold text-text-primary tracking-tight hover:text-white transition-colors">
+                  Clipboard Manager
+                </h1>
               </div>
-            ) : (
-              <button
-                onClick={handleSignIn}
-                title="Sign in with Google"
-              >
-                <span>👤</span>
-                <span>Sign in</span>
-              </button>
-            )}
+            </div>
+
+            <div className="flex items-center gap-2 hidden sm:flex">
+              <Tooltip label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+                <button
+                  onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                  aria-label="Toggle theme"
+                  className="btn-secondary min-h-[38px]"
+                  title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                  {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+              </Tooltip>
+
+              <Tooltip label={aboutOpen === 'bookmarks' ? 'Go to home' : 'View bookmarks'}>
+                <button
+                  onClick={() => {
+                    const next = aboutOpen === 'bookmarks' ? 'home' : 'bookmarks'
+                    setAboutOpen(next)
+                  }}
+                  aria-label="Bookmarks"
+                  aria-pressed={aboutOpen === 'bookmarks'}
+                  className={`btn-secondary min-h-[38px] ${aboutOpen === 'bookmarks' ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]' : ''}`}
+                >
+                  <Bookmark className="w-4 h-4" />
+                  <span className="ml-2 hidden sm:inline">Bookmarks</span>
+                </button>
+              </Tooltip>
+
+              {user ? (
+                <div className="flex items-center gap-2">
+                  {user.photoURL ? (
+                    <Tooltip label={user.displayName || 'User'}>
+                      <img
+                        src={user.photoURL}
+                        alt={user.displayName || 'User'}
+                        className="w-8 h-8 rounded-full object-cover border border-[var(--color-border)]"
+                        onError={(e) => {
+                          e.currentTarget.src = ''
+                        }}
+                      />
+                    </Tooltip>
+                  ) : (
+                    <Tooltip label={user.displayName || 'User'}>
+                      <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-white text-xs font-semibold">
+                        {(user.displayName?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
+                      </div>
+                    </Tooltip>
+                  )}
+                  <Tooltip label="Sign out">
+                    <button
+                      onClick={signOut}
+                      title="Sign out"
+                      className="btn-secondary text-danger hover:bg-danger-light hover:text-danger-hover"
+                    >
+                      <LogOut className="w-4 h-4" />
+                    </button>
+                  </Tooltip>
+                </div>
+              ) : (
+                <Tooltip label="Sign in with Google">
+                  <button
+                    onClick={handleSignIn}
+                    title="Sign in with Google"
+                    className="btn-secondary gap-2 min-h-[38px]"
+                  >
+                    <span className="w-5 h-5 rounded-full bg-text-muted/10 flex items-center justify-center">
+                      <User className="w-5 h-5 text-black dark:text-white" />
+                    </span>
+                    <span className="hidden sm:inline">Sign in</span>
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+
+            {/* Mobile overflow menu for header actions */}
+            <div className="flex items-center gap-1 sm:hidden">
+              <Tooltip label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+                <button
+                  onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                  aria-label="Toggle theme"
+                  className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center"
+                  title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                  {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+              </Tooltip>
+              <Tooltip label={aboutOpen === 'bookmarks' ? 'Go to home' : 'View bookmarks'}>
+                <button
+                  onClick={() => {
+                    const next = aboutOpen === 'bookmarks' ? 'home' : 'bookmarks'
+                    setAboutOpen(next)
+                  }}
+                  aria-label="Bookmarks"
+                  aria-pressed={aboutOpen === 'bookmarks'}
+                  className={`btn-icon p-2 w-10 h-[38px] flex items-center justify-center ${aboutOpen === 'bookmarks' ? 'bg-[var(--color-accent)] text-white' : ''}`}
+                >
+                  <Bookmark className="w-4 h-4" />
+                </button>
+              </Tooltip>
+              {user ? (
+                <Tooltip label="Sign out">
+                  <button onClick={signOut} title="Sign out" className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center text-danger hover:bg-danger-light hover:text-danger-hover">
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </Tooltip>
+              ) : (
+                <Tooltip label="Sign in with Google">
+                  <button
+                    onClick={handleSignIn}
+                    title="Sign in with Google"
+                    className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center"
+                  >
+                    <span className="w-5 h-5 rounded-full bg-text-muted/10 flex items-center justify-center">
+                      <User className="w-5 h-5 text-black dark:text-white" />
+                    </span>
+                  </button>
+                </Tooltip>
+              )}
+            </div>
           </div>
         </div>
       </header>
 
       {/* Search Bar */}
-      <div>
-        <div>
-          <div>
-            <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
+      <div className="bg-[var(--color-bg-primary)] border-b border-[var(--color-border)] px-4 sm:px-6 lg:px-8 py-3">
+        <div className="max-w-xl mx-auto">
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                viewBox="0 0 24 24"
+                className="w-4 h-4 text-text-muted"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21l-4.3-4.3" />
+              </svg>
+            </div>
             <input
               type="search"
+              className="input pl-10 max-w-md"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search clipboard history…"
@@ -591,32 +1095,53 @@ export default function App() {
               <button
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center"
               >
-                ×
+                <span className="text-text-muted font-bold">×</span>
               </button>
             )}
           </div>
-          <div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
             <button
               onClick={() => setFilterType(null)}
-              aria-pressed={!activeFilterType}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                activeFilterType === null
+                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] shadow-[var(--shadow-sm)]'
+                  : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
+              }`}
             >
               All
             </button>
             <button
               onClick={() => setFilterType('text')}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-text-primary hover:bg-[var(--color-bg-hover)] transition-colors ${
+                activeFilterType === 'text'
+                  ? 'bg-accent-light text-accent border-[var(--color-border-strong)]'
+                  : ''
+              }`}
               aria-pressed={activeFilterType === 'text'}
             >
               Text
             </button>
             <button
               onClick={() => setFilterType('url')}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-text-primary hover:bg-[var(--color-bg-hover)] transition-colors ${
+                activeFilterType === 'url'
+                  ? 'bg-accent-light text-accent border-[var(--color-border-strong)]'
+                  : ''
+              }`}
               aria-pressed={activeFilterType === 'url'}
             >
               URL
             </button>
             <button
               onClick={() => setFilterType('code')}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-text-primary hover:bg-[var(--color-bg-hover)] transition-colors ${
+                activeFilterType === 'code'
+                  ? 'bg-accent-light text-accent border-[var(--color-border-strong)]'
+                  : ''
+              }`}
               aria-pressed={activeFilterType === 'code'}
             >
               Code
@@ -625,24 +1150,29 @@ export default function App() {
         </div>
       </div>
 
-      <main>
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 overflow-y-auto min-h-[calc(100vh-200px)]">
         {aboutOpen !== 'about' && (
           <>
             {/* Active tag filter banner */}
             {activeTag && (
-              <div>
-                <span>Showing items tagged “{activeTag}”</span>
-                <button onClick={() => setActiveTag(null)}>Back</button>
+              <div className="mb-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-warning-light border border-[var(--color-warning)]">
+                <span className="text-sm text-warning">Showing items tagged “{activeTag}”</span>
+                <button
+                  onClick={() => setActiveTag(null)}
+                  className="ml-auto text-xs font-medium text-warning hover:underline"
+                >
+                  Back
+                </button>
               </div>
             )}
 
             {/* Clipboard permission prompts */}
             {!aboutOpen && clipboardPermission !== 'granted' && insecureContext && (
-              <div>
-                <Info aria-hidden="true" />
+              <div className="card p-4 mb-6 flex items-start gap-3">
+                <Info className="w-5 h-5 text-info mt-0.5" />
                 <div>
-                  <h3>Secure origin required</h3>
-                  <p>
+                  <h3 className="font-semibold text-text-primary mb-1">Secure origin required</h3>
+                  <p className="text-sm text-text-muted">
                     Clipboard auto-capture requires a secure origin (https:// or localhost).
                     This page is served over HTTP on a LAN IP, so the browser blocks clipboard access.
                   </p>
@@ -650,15 +1180,16 @@ export default function App() {
               </div>
             )}
             {!aboutOpen && clipboardPermission !== 'granted' && !insecureContext && (
-              <div>
-                <Info aria-hidden="true" />
+              <div className="card p-4 mb-6 flex items-start gap-3">
+                <Info className="w-5 h-5 text-info mt-0.5" />
                 <div>
-                  <h3>Enable auto-capture</h3>
-                  <p>
+                  <h3 className="font-semibold text-text-primary mb-1">Enable auto-capture</h3>
+                  <p className="text-sm text-text-muted">
                     Grant clipboard permission so items you copy are captured automatically while the app is open.
                   </p>
-                  <button onClick={() => setClipboardConfirmationOpen(true)}>
-                    <Copy /> Grant clipboard access
+                  <button onClick={() => setClipboardConfirmationOpen(true)} className="mt-2 btn-primary">
+                    <Copy className="w-4 h-4" />
+                    Grant clipboard access
                   </button>
                 </div>
               </div>
@@ -668,121 +1199,52 @@ export default function App() {
 
         {/* About page */}
         {aboutOpen === 'about' ? (
-          <div>
-            <div>
-              <HardDrive aria-hidden="true" />
-            </div>
-            <h2>About Clipboard Manager</h2>
-            <p>
-              Clipboard Manager is your local-first clipboard companion — saving every
-              copied item securely in your browser so nothing ever slips away.
-            </p>
-
-            <div>
-              <div>
-                <div>
-                  <HardDrive aria-hidden="true" />
-                </div>
-                <h3>Local-first storage</h3>
-                <p>
-                  Every copied item is stored securely in your browser's local storage. Nothing leaves your device unless you choose to sign in to enable cloud sync.
-                </p>
-                </div>
-                <div>
-                  <div>
-                    <Cloud aria-hidden="true" />
-                  </div>
-                  <h3>Sync across devices</h3>
-                  <p>
-                    Sign in with Google to enable cloud sync. Your clipboard history will be securely synced across all your devices so you can access it anywhere.
-                  </p>
-                </div>
-                <div>
-                  <div>
-                    <Clock aria-hidden="true" />
-                  </div>
-                  <h3>Auto-capture</h3>
-                  <p>
-                    Items you copy are captured automatically while the app is open. Grant clipboard permission when prompted to enable auto-capture.
-                  </p>
-                </div>
-                <div>
-                  <div>
-                    <Pencil aria-hidden="true" />
-                  </div>
-                  <h3>Add manually</h3>
-                  <p>
-                    Add any text to your clipboard history with a single tap — perfect for notes, links, or anything you want to keep handy.
-                  </p>
-                </div>
-                <div>
-                  <div>
-                    <Bookmark aria-hidden="true" />
-                  </div>
-                  <h3>Bookmarks</h3>
-                  <p>
-                    Mark your most important items as bookmarks to keep them front and center whenever you need them.
-                  </p>
-                </div>
-                <div>
-                  <div>
-                    <Tag aria-hidden="true" />
-                  </div>
-                  <h3>Tags</h3>
-                  <p>
-                    Tag items with keywords to organize your clipboard history and find anything in seconds.
-                  </p>
-                </div>
-                <div>
-                  <div>
-                    <Search aria-hidden="true" />
-                  </div>
-                  <h3>Instant search</h3>
-                  <p>
-                    Search your clipboard history in real time — results update as you type, so you'll never lose track of what you copied.
-                  </p>
-                </div>
-            </div>
-
-            <button onClick={() => setAboutOpen('home')}>
-              Back to clipboard
-            </button>
-          </div>
+          <AboutPage goHome={goHome} />
         ) : (
           <>
             {/* Empty state */}
             {filteredItems.length === 0 && (
-              <div>
-                <div>
-                  <div>
-                    <Copy aria-hidden="true" />
+              <div className="flex flex-col items-center justify-center text-center py-16">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-text-muted">
+                    <Copy className="w-5 h-5" />
                   </div>
-                  <div>
-                    <Pencil aria-hidden="true" />
+                  <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-text-muted">
+                    <Pencil className="w-5 h-5" />
                   </div>
                 </div>
-                <h2>
+                <h2 className="text-xl font-bold text-text-primary mb-2">
                   {aboutOpen === 'bookmarks'
                     ? 'No bookmarked items yet'
                     : activeTag
                       ? `No items tagged "${activeTag}"`
                       : 'No clipboard history yet'}
                 </h2>
-                <p>Copied items will appear here automatically while the app is open.</p>
-                <div>
-                  <button onClick={() => setAddDialogOpen(true)}>
-                    <Pencil /> Add manually
+                <p className="text-text-muted mb-6 max-w-sm">
+                  Copied items will appear here automatically while the app is open.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setAddDialogOpen(true)}
+                    className="btn-primary"
+                  >
+                    <Pencil className="w-4 h-4" />
+                    Add manually
                   </button>
-                  <button onClick={() => setAboutOpen('about')}>
-                    <Info /> About
+                  <button
+                    onClick={() => setAboutOpen('about')}
+                    className="btn-secondary"
+                  >
+                    <Info className="w-4 h-4" />
+                    About
                   </button>
                 </div>
               </div>
             )}
 
-            {/* Items list */}
+            {/* Items list - one per line, full width */}
             {filteredItems.length > 0 && (
-              <div>
+              <div className="flex flex-col gap-3">
                 {filteredItems.map((item) => (
                   <ClipboardItemCard
                     key={item.id}
@@ -801,46 +1263,59 @@ export default function App() {
                       handleDelete(item.id)
                     }}
                     onToggleBookmark={() => toggleBookmark(item.id)}
-                    onTagClick={(tag) => setActiveTag(tag)}
                   />
                 ))}
               </div>
             )}
 
-            <button onClick={handleClearHistory}>
-              Clear all history
-            </button>
+            <div className="mt-8 flex justify-center">
+              <button
+                onClick={handleClearHistory}
+                className="btn-ghost text-text-muted hover:text-text-primary hover:bg-[var(--color-bg-hover)]"
+              >
+                Clear all history
+              </button>
+            </div>
           </>
         )}
       </main>
 
       {/* Footer */}
-      <footer>
-        <div>
-          <div>
-            <ShieldCheck aria-hidden="true" />
-            <span>
-              Local-first storage{user ? ' • Cloud sync enabled' : ' • Sign in to enable cloud sync'}
+      <footer className="bg-[var(--color-bg-primary)] border-t border-[var(--color-border)] mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="w-4 h-4 text-text-muted" />
+            <span className="text-sm text-text-secondary">
+              Local-first storage
+              {user ? ' • Cloud sync enabled' : ' • Sign in to enable cloud sync'}
             </span>
           </div>
-          <div>
-            <button onClick={() => setAboutOpen('about')}>About</button>
-            <span>•</span>
-            <span>v1.0.0</span>
-            <span>•</span>
-            <span>PWA ready</span>
+          <div className="flex items-center gap-4 text-sm">
+            <button
+              onClick={() => setAboutOpen('about')}
+              className="text-text-muted hover:text-text-primary transition-colors"
+            >
+              About
+            </button>
+            <span className="w-px h-3 bg-border mx-1" />
+            <span className="text-text-muted">v1.0.0</span>
+            <span className="w-px h-3 bg-border mx-1" />
+            <span className="text-text-muted">PWA ready</span>
           </div>
         </div>
       </footer>
 
       {/* FAB */}
-      <button
-        onClick={() => setAddDialogOpen(true)}
-        aria-label="Add clipboard item"
-        title="Add clipboard item"
-      >
-        <Plus />
-      </button>
+      <Tooltip label="Add item manually">
+        <button
+          className="fab"
+          onClick={() => setAddDialogOpen(true)}
+          aria-label="Add clipboard item"
+          title="Add item manually"
+        >
+          <Plus className="w-5 h-5" />
+        </button>
+      </Tooltip>
 
       <AddItemDialog
         open={addDialogOpen}
@@ -888,6 +1363,7 @@ export default function App() {
           setDeleteConfirmId(null)
         }}
         confirmLabel="Delete"
+        destructive
       />
       <ConfirmDialog
         open={clearConfirmOpen}
@@ -899,6 +1375,7 @@ export default function App() {
           clearHistory()
         }}
         confirmLabel="Clear all"
+        destructive
       />
       {toast && (
         <Toast

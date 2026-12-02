@@ -1,11 +1,11 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import './index.css'
 import { AuthProvider } from './contexts/AuthContext'
 import { ClipboardProvider } from './contexts/ClipboardContext'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import './index.css'
 
 // Aggressively unregister any stale service worker from earlier builds so the
 // browser always loads the current code. Without this, an old cached service

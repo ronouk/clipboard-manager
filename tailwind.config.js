@@ -74,6 +74,10 @@ export default {
       transitionTimingFunction: {
         default: 'cubic-bezier(0.4, 0, 0.2, 1)',
       },
+      backdropBlur: {
+        DEFAULT: 'var(--glass-blur)',
+        sm: 'var(--glass-blur-sm)',
+      },
     },
   },
   plugins: [],
