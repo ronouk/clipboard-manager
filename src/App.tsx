@@ -614,7 +614,7 @@ function ClipboardItemCard({
       role="button"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="card-hover p-5 group transition-transform duration-200 hover:bg-accent-light hover:-translate-y-1 cursor-pointer"
+      className={`relative card-hover p-5 group transition-transform duration-200 hover:bg-accent-light hover:-translate-y-0.5 cursor-pointer ${showMenu ? 'z-[51]' : ''}`}
       onClick={(e) => {
         if (showMenu) {
           setShowMenu(false)
@@ -665,14 +665,6 @@ function ClipboardItemCard({
           </div>
         )}
 
-        {/* Bookmarked badge */}
-        {isBookmarked && (
-          <div className="badge-badge bookmarked">
-            <Bookmark className="w-3 h-3" />
-            Bookmarked
-          </div>
-        )}
-
         {/* Metadata */}
         <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted">
           <span className="flex items-center gap-1">
@@ -690,17 +682,17 @@ function ClipboardItemCard({
             )}
             {getTypeLabel()}
           </span>
-          {item.source === 'synced' && (
-            <span className="flex items-center gap-1">
-              <Cloud className="w-3 h-3" />
-              Synced
+          {isBookmarked && (
+            <span className="badge badge-bookmarked">
+              <Bookmark className="w-3 h-3" />
+              Bookmarked
             </span>
           )}
         </div>
       </div>
 
       {/* Three-dot menu button */}
-      <div className="absolute top-4 right-4 z-50">
+      <div className="absolute top-1/2 -translate-y-1/2 right-4 z-50">
         <button
           onClick={(e) => {
             e.stopPropagation()
@@ -714,33 +706,24 @@ function ClipboardItemCard({
         </button>
 
         {showMenu && (
-          <div
-            className={`menu-dropdown ${isMenuPositionedUpward ? 'menu-dropdown-upward' : ''}`}
-            style={{
-              bottom: isMenuPositionedUpward ? undefined : 'auto',
-              top: isMenuPositionedUpward ? 'auto' : undefined,
-            }}
-          >
-            <div className="px-3 py-2 border-b border-border/50">
-              <button
-                onClick={handleCopy}
-                className="menu-item"
-                aria-label={copied ? 'Copied!' : 'Copy'}
-              >
-                <Copy className="w-4 h-4" />
-                {copied ? 'Copied!' : 'Copy'}
-              </button>
-            </div>
-            <button onClick={handleEdit} className="menu-item">
+          <div className={`menu-dropdown z-[100] ${isMenuPositionedUpward ? 'menu-dropdown-upward' : ''}`}>
+            <button
+              onClick={handleCopy}
+              className="menu-item"
+              aria-label={copied ? 'Copied!' : 'Copy'}
+            >
+              <Copy className="w-4 h-4" />
+              {copied ? 'Copied!' : 'Copy'}
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); handleEdit() }} className="menu-item">
               <Edit className="w-4 h-4" />
               Edit item
             </button>
-            <button onClick={handleBookmark} className="menu-item">
+            <button onClick={(e) => { e.stopPropagation(); handleBookmark() }} className="menu-item">
               <Bookmark className="w-4 h-4" />
               {isBookmarked ? 'Remove bookmark' : 'Add to bookmark'}
             </button>
-            <div className="h-[1px] bg-border my-1" />
-            <button onClick={handleDelete} className="menu-item menu-item-danger">
+            <button onClick={(e) => { e.stopPropagation(); handleDelete() }} className="menu-item menu-item-danger">
               <Trash2 className="w-4 h-4" />
               Delete item
             </button>
@@ -1262,7 +1245,7 @@ export default function App() {
 
             {/* Items list - one per line, full width */}
             {filteredItems.length > 0 && (
-              <div className="flex flex-col gap-3">
+              <div className="max-w-xl md:max-w-3xl mx-auto flex flex-col gap-3">
                 {filteredItems.map((item) => (
                   <ClipboardItemCard
                     key={item.id}

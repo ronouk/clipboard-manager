@@ -184,7 +184,7 @@
   }
 
   .dialog {
-    @apply fixed inset-0 z-[var(--z-modal-backdrop)] flex items-center justify-center p-4;
+    @apply fixed inset-0 z-[200] flex items-center justify-center p-4;
   }
 
   .dialog-backdrop {
@@ -192,13 +192,13 @@
   }
 
   .dialog-content {
-    @apply relative z-[var(--z-modal)] w-full max-w-md bg-[var(--color-bg-elevated)] border border-[var(--color-border)]
+    @apply relative z-[300] w-full max-w-md bg-[var(--color-bg-elevated)] border border-[var(--color-border)]
            rounded-lg shadow-[var(--shadow-lg)] overflow-hidden;
     @apply animate-in fade-in-0 zoom-in-95 duration-200;
   }
 
   .menu-dropdown {
-    @apply absolute right-0 top-full z-[var(--z-dropdown)] mt-1 min-w-[180px]
+    @apply absolute right-0 top-full z-[var(--z-dropdown)] mt-1 min-w-[220px]
            bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-lg shadow-[var(--shadow-lg)]
            overflow-hidden;
   }
