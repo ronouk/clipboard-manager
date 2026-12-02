@@ -1,0 +1,266 @@
+<h2>All Option A Mockups — Revised Design</h2>
+<p class="subtitle">Clipboard Manager • Design preview • Responsive + Vertical Menu + Green Accent</p>
+
+<!-- 1. Search Area - Responsive: Chips UNDER input on small screens -->
+<div class="section">
+  <h3>1 · Home — Search Area: Unified Command Bar (Responsive)</h3>
+  <p style="font-size: 13px; color: var(--text-secondary);">Chips stack under search input on narrow screens. Desktop: inline. Mobile: stacked.</p>
+  <div class="mockup">
+    <div class="mockup-header">Desktop (≥640px): Inline Search + Chips</div>
+    <div class="mockup-body" style="padding: 16px; max-width: 600px; margin: 0 auto;">
+      <div style="display: flex; gap: 10px; align-items: center; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; transition: border-color 0.15s, box-shadow 0.15s;">
+        <svg style="width: 18px; height: 18px; color: var(--text-tertiary); flex-shrink: 0;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+        <input type="search" placeholder="Search clipboard history…" style="flex: 1; border: none; background: transparent; outline: none; font-size: 15px; font-family: inherit; min-width: 0;" />
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; padding-left: 8px; border-left: 1px solid var(--border);">
+          <button class="search-chip active" style="padding: 4px 12px; font-size: 12px; background: var(--accent-bg); color: var(--accent-text); border: 1px solid var(--accent); border-radius: 9999px; font-weight: 600; cursor: pointer; transition: all 0.15s;">All</button>
+          <button class="search-chip" style="padding: 4px 12px; font-size: 12px; background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 9999px; font-weight: 600; cursor: pointer; transition: all 0.15s;">Text</button>
+          <button class="search-chip" style="padding: 4px 12px; font-size: 12px; background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 9999px; font-weight: 600; cursor: pointer; transition: all 0.15s;">URL</button>
+          <button class="search-chip" style="padding: 4px 12px; font-size: 12px; background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 9999px; font-weight: 600; cursor: pointer; transition: all 0.15s;">Code</button>
+        </div>
+      </div>
+      <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px; text-align: center;">Focus: green border + shadow • Hover chips: green bg + white text</p>
+    </div>
+  </div>
+  <div class="mockup" style="margin-top: 12px;">
+    <div class="mockup-header">Mobile (<640px): Stacked — Chips Under Search</div>
+    <div class="mockup-body" style="padding: 16px; max-width: 380px; margin: 0 auto;">
+      <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+          <svg style="width: 18px; height: 18px; color: var(--text-tertiary); flex-shrink: 0;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+          <input type="search" placeholder="Search clipboard history…" style="flex: 1; border: none; background: transparent; outline: none; font-size: 15px; font-family: inherit; min-width: 0;" />
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="search-chip active" style="padding: 6px 14px; font-size: 12px; background: var(--accent-bg); color: var(--accent-text); border: 1px solid var(--accent); border-radius: 9999px; font-weight: 600; cursor: pointer; transition: all 0.15s;">All</button>
+          <button class="search-chip" style="padding: 6px 14px; font-size: 12px; background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 9999px; font-weight: 600; cursor: pointer; transition: all 0.15s;">Text</button>
+          <button class="search-chip" style="padding: 6px 14px; font-size: 12px; background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 9999px; font-weight: 600; cursor: pointer; transition: all 0.15s;">URL</button>
+          <button class="search-chip" style="padding: 6px 14px; font-size: 12px; background: var(--bg-surface); color: var(--text-secondary); border-radius: 9999px; font-weight: 600; cursor: pointer; transition: all 0.15s; border: 1px solid var(--border);">Code</button>
+        </div>
+      </div>
+      <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px; text-align: center;">Full-width input • Chips wrap naturally • Same green focus/hover</p>
+    </div>
+  </div>
+</div>
+
+<!-- Focus/hover state preview for search chips -->
+<div class="section">
+  <h3>Search Chip States (Light Green Accent)</h3>
+  <div class="mockup">
+    <div class="mockup-body" style="padding: 16px; max-width: 500px; margin: 0 auto; display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+      <button style="padding: 6px 16px; background: var(--accent-bg); color: var(--accent-text); border: 1px solid var(--accent); border-radius: 9999px; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 0 0 3px rgba(34,197,94,0.15);">Active (All) — Focus Ring</button>
+      <button style="padding: 6px 16px; background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 9999px; font-weight: 600; font-size: 13px; cursor: pointer;">Default (Text)</button>
+      <button style="padding: 6px 16px; background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 9999px; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 2px 8px rgba(34,197,94,0.3);">Hover (Text → green)</button>
+      <button style="padding: 6px 16px; background: var(--bg-surface); color: var(--accent-text); border: 1px solid var(--accent); border-radius: 9999px; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 2px 8px rgba(34,197,94,0.2);">Hover (URL/Code)</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. About - Card Grid (unchanged) -->
+<div class="section">
+  <h3>2 · About Page: Card Grid</h3>
+  <div class="mockup">
+    <div class="mockup-header">Feature Card Grid</div>
+    <div class="mockup-body" style="padding: 20px; max-width: 600px; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+        <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--accent-bg); display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+            <svg style="width: 20px; height: 20px; color: var(--accent-text);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Local-first storage</h3>
+          <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">Every copied item stored securely in your browser.</p>
+        </div>
+        <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--accent-bg); display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+            <svg style="width: 20px; height: 20px; color: var(--accent-text);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Sync across devices</h3>
+          <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">Sign in with Google. Securely synced across all your devices.</p>
+        </div>
+        <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--bg-surface-hover); display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+            <svg style="width: 20px; height: 20px; color: var(--text-secondary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Auto-capture</h3>
+          <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">Items you copy are captured automatically while the app is open.</p>
+        </div>
+        <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--accent-bg); display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+            <svg style="width: 20px; height: 20px; color: var(--accent-text);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
+          </div>
+          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Add manually</h3>
+          <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">Add any text with a tap — notes, links, anything handy.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p style="font-size: 12px; color: var(--text-tertiary); text-align: center; margin-top: 8px;">Hover card: border → green, shadow ↑, transform ↑2px • Focus: green ring</p>
+</div>
+
+<!-- 3. Item Menu - VERTICAL (stacked) -->
+<div class="section">
+  <h3>3 · Single Item Menu: Vertical Action Stack</h3>
+  <div class="mockup">
+    <div class="mockup-header">Vertical Stack (Copy · Edit · Bookmark · Delete)</div>
+    <div class="mockup-body" style="padding: 20px; max-width: 400px; margin: 0 auto;">
+      <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); width: 220px;">
+        <button style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; font-size: 14px; font-weight: 500; background: var(--accent-bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; color: var(--accent-text); transition: all 0.15s;"
+                onmouseover="this.style.background='#dcfce7'; this.style.boxShadow='0 2px 8px rgba(34,197,94,0.25)';"
+                onmouseout="this.style.background='var(--accent-bg)'; this.style.boxShadow='none';">
+          <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+          Copy to clipboard
+        </button>
+        <button style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; font-size: 14px; font-weight: 500; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; color: var(--text-primary); margin-top: 6px; transition: all 0.15s;"
+                onmouseover="this.style.background='var(--bg-surface-hover)'; this.style.borderColor='var(--accent)'; this.style.boxShadow='0 2px 8px rgba(34,197,94,0.2)';"
+                onmouseout="this.style.background='var(--bg-surface)'; this.style.borderColor='var(--border)'; this.style.boxShadow='none';">
+          <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
+          Edit item
+        </button>
+        <button style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; font-size: 14px; font-weight: 500; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; color: #dc2626; margin-top: 6px; transition: all 0.15s;"
+                onmouseover="this.style.background='#fef2f2'; this.style.borderColor='#fecaca'; this.style.boxShadow='0 2px 8px rgba(220,38,38,0.15)';"
+                onmouseout="this.style.background='var(--bg-surface)'; this.style.borderColor='var(--border)'; this.style.boxShadow='none';">
+          <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+          Bookmark
+        </button>
+        <div style="height: 1px; background: var(--border); margin: 8px 4px;"></div>
+        <button style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; font-size: 14px; font-weight: 500; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; color: #dc2626; margin-top: 6px; transition: all 0.15s;"
+                onmouseover="this.style.background='#fef2f2'; this.style.borderColor='#fecaca'; this.style.boxShadow='0 2px 8px rgba(220,38,38,0.15)';"
+                onmouseout="this.style.background='var(--bg-surface)'; this.style.borderColor='var(--border)'; this.style.boxShadow='none';">
+          <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+          Delete item
+        </button>
+      </div>
+    </div>
+  </div>
+  <p style="font-size: 12px; color: var(--text-tertiary); text-align: center; margin-top: 8px;">Full-width stacked buttons • Copy gets green accent • Hover: light green shadow + border shift</p>
+</div>
+
+<!-- 4. Add Manually - Spacious Form (unchanged, but add hover states) -->
+<div class="section">
+  <h3>4 · "Add Manually" Dialog: Spacious Form (with Hover States)</h3>
+  <div class="mockup">
+    <div class="mockup-header">Spacious Form</div>
+    <div class="mockup-body" style="padding: 20px; max-width: 480px; margin: 0 auto;">
+      <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 48px rgba(0,0,0,0.16);">
+        <div style="padding: 24px; border-bottom: 1px solid var(--border);">
+          <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Add item manually</h2>
+          <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.5;">Save any text as a clipboard item.</p>
+        </div>
+        <div style="padding: 24px;">
+          <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Text</label>
+          <textarea rows="8" placeholder="Paste or type text here…" style="width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; font-family: inherit; resize: none; background: var(--bg-surface); box-sizing: border-box; line-height: 1.5; transition: border-color 0.15s, box-shadow 0.15s;"></textarea>
+          <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px; text-align: center;">Focus: green border + rgba(34,197,94,0.15) ring</p>
+          <div style="margin-top: 20px;">
+            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Tags <span style="font-weight: 400; color: var(--text-tertiary);">(optional)</span></label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--accent-bg); border: 1px solid var(--border); border-radius: 9999px; font-size: 13px; font-weight: 500; color: var(--accent-text);"># work <button style="background: none; border: none; cursor: pointer; font-size: 14px;">×</button></span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--accent-bg); border: 1px solid var(--border); border-radius: 9999px; font-size: 13px; font-weight: 500; color: var(--accent-text);"># ideas <button style="background: none; border: none; cursor: pointer; font-size: 14px;">×</button></span>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+              <input placeholder="Add a tag and press Enter" style="flex: 1; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; font-family: inherit; background: var(--bg-surface); transition: border-color 0.15s, box-shadow 0.15s;" />
+              <button style="padding: 12px 20px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;"
+                      onmouseover="this.style.background='#16a34a'; this.style.boxShadow='0 4px 12px rgba(34,197,94,0.35)';"
+                      onmouseout="this.style.background='var(--accent)'; this.style.boxShadow='none';">+ Add</button>
+            </div>
+          </div>
+        </div>
+        <div style="padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--bg-primary);">
+          <button style="padding: 12px 20px; background: transparent; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;"
+                  onmouseover="this.style.background='var(--bg-surface-hover)'; this.style.borderColor='var(--accent)';"
+                  onmouseout="this.style.background='transparent'; this.style.borderColor='var(--border)';">Cancel</button>
+          <button style="padding: 12px 20px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s;"
+                  onmouseover="this.style.background='#16a34a'; this.style.boxShadow='0 4px 12px rgba(34,197,94,0.35)';"
+                  onmouseout="this.style.background='var(--accent)'; this.style.boxShadow='none';">Add item</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Edit Item - Spacious Edit (unchanged, but add hover states) -->
+<div class="section">
+  <h3>5 · "Edit Item" Dialog: Spacious Edit (Delete Left, Save Right)</h3>
+  <div class="mockup">
+    <div class="mockup-header">Spacious Edit</div>
+    <div class="mockup-body" style="padding: 20px; max-width: 480px; margin: 0 auto;">
+      <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 48px rgba(0,0,0,0.16);">
+        <div style="padding: 24px; border-bottom: 1px solid var(--border);">
+          <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Edit item</h2>
+          <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.5;">Update the text or tags for this item.</p>
+        </div>
+        <div style="padding: 24px;">
+          <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Text</label>
+          <textarea rows="8" style="width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; font-family: inherit; resize: none; background: var(--bg-surface); box-sizing: border-box; line-height: 1.5; transition: border-color 0.15s, box-shadow 0.15s;">https://example.com/very-long-url-here</textarea>
+          <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px; text-align: center;">Focus: green border + rgba(34,197,94,0.15) ring</p>
+          <div style="margin-top: 20px;">
+            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Tags <span style="font-weight: 400; color: var(--text-tertiary);">(optional)</span></label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--accent-bg); border: 1px solid var(--border); border-radius: 9999px; font-size: 13px; font-weight: 500; color: var(--accent-text);"># work <button style="background: none; border: none; cursor: pointer; font-size: 14px;">×</button></span>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+              <input placeholder="Add a tag and press Enter" style="flex: 1; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; font-family: inherit; background: var(--bg-surface); transition: border-color 0.15s, box-shadow 0.15s;" />
+              <button style="padding: 12px 20px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;"
+                      onmouseover="this.style.background='#16a34a'; this.style.boxShadow='0 4px 12px rgba(34,197,94,0.35)';"
+                      onmouseout="this.style.background='var(--accent)'; this.style.boxShadow='none';">+ Add</button>
+            </div>
+          </div>
+        </div>
+        <div style="padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; background: var(--bg-primary);">
+          <button style="padding: 12px 20px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;"
+                  onmouseover="this.style.background='#fee2e2'; this.style.boxShadow='0 2px 8px rgba(220,38,38,0.2)';"
+                  onmouseout="this.style.background='#fef2f2'; this.style.boxShadow='none';">Delete item</button>
+          <div style="display: flex; gap: 8px;">
+            <button style="padding: 12px 20px; background: transparent; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;"
+                    onmouseover="this.style.background='var(--bg-surface-hover)'; this.style.borderColor='var(--accent)';"
+                    onmouseout="this.style.background='transparent'; this.style.borderColor='var(--border)';">Cancel</button>
+            <button style="padding: 12px 20px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s;"
+                    onmouseover="this.style.background='#16a34a'; this.style.boxShadow='0 4px 12px rgba(34,197,94,0.35)';"
+                    onmouseout="this.style.background='var(--accent)'; this.style.boxShadow='none';">Save changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Color Palette Reference -->
+<div class="section">
+  <h3>Light Green Color Palette Reference</h3>
+  <div class="mockup">
+    <div class="mockup-body" style="padding: 20px; max-width: 600px; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; text-align: center;">
+        <div style="padding: 16px; border-radius: 10px; background: #22c55e; color: #fff;">
+          <div style="font-weight: 700; font-size: 14px;">--accent</div>
+          <div style="font-family: monospace; font-size: 12px; margin-top: 4px;">#22c55e</div>
+          <div style="font-size: 11px; opacity: 0.8; margin-top: 4px;">Primary green</div>
+        </div>
+        <div style="padding: 16px; border-radius: 10px; background: #16a34a; color: #fff;">
+          <div style="font-weight: 700; font-size: 14px;">--accent-hover</div>
+          <div style="font-family: monospace; font-size: 12px; margin-top: 4px;">#16a34a</div>
+          <div style="font-size: 11px; opacity: 0.8; margin-top: 4px;">Hover/active</div>
+        </div>
+        <div style="padding: 16px; border-radius: 10px; background: #15803d; color: #fff;">
+          <div style="font-weight: 700; font-size: 14px;">--accent-text</div>
+          <div style="font-family: monospace; font-size: 12px; margin-top: 4px;">#15803d</div>
+          <div style="font-size: 11px; opacity: 0.8; margin-top: 4px;">Text on green</div>
+        </div>
+        <div style="padding: 16px; border-radius: 10px; background: #ecfdf5; color: #064e3b; border: 1px solid #d1fae5;">
+          <div style="font-weight: 700; font-size: 14px;">--accent-bg</div>
+          <div style="font-family: monospace; font-size: 12px; margin-top: 4px;">#ecfdf5</div>
+          <div style="font-size: 11px; opacity: 0.8; margin-top: 4px;">Focus ring bg</div>
+        </div>
+      </div>
+      <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 16px; text-align: center;">Focus ring: <code>box-shadow: 0 0 0 3px rgba(34,197,94,0.15)</code> • Hover shadow: <code>0 4px 12px rgba(34,197,94,0.35)</code></p>
+    </div>
+  </div>
+</div>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content">
+      <h3>Approve Revised Design</h3>
+      <p>Search responsive • Vertical menu • Green focus/hover • All buttons hover</p>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top: 16px;">Browser URL: http://localhost:52341/?key=448cf12c94cb1b6f55ee86b2fca821c7a27160d240f8c851240114228661c97d</p>
