@@ -1426,7 +1426,7 @@ export default function App() {
       <ConfirmDialog
         open={clearConfirmOpen}
         title="Clear all history?"
-        message="This will delete all clipboard items from your device and the cloud."
+        message={user ? "This will delete all clipboard items from your device and the cloud." : "This will delete all clipboard items from your device."}
         onClose={() => setClearConfirmOpen(false)}
         onConfirm={() => {
           setClearConfirmOpen(false)
@@ -1438,7 +1438,7 @@ export default function App() {
       <ConfirmDialog
         open={clearBookmarksOpen}
         title="Clear all bookmarks?"
-        message="This will delete all bookmarked items from your device and the cloud."
+        message={user ? "This will delete all bookmarked items from your device and the cloud." : "This will delete all bookmarked items from your device."}
         onClose={() => setClearBookmarksOpen(false)}
         onConfirm={() => {
           setClearBookmarksOpen(false)
