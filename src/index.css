@@ -190,6 +190,20 @@
     @apply group-hover:shadow-[var(--shadow-md)] group-hover:border-[var(--color-border-strong)];
   }
 
+  .feature-card {
+    aspect-ratio: 1;
+    min-height: 0;
+    width: 100%;
+  }
+  @media (max-width: 639px) {
+    .feature-card {
+      max-width: 360px;
+      max-height: 360px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
   .dialog {
     @apply fixed inset-0 z-[200] flex items-center justify-center p-4;
   }

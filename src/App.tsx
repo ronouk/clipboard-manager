@@ -7,8 +7,10 @@ import {
   Moon,
   Sun,
   Info,
+  Search,
   ShieldCheck,
   HardDrive,
+  History,
   Cloud,
   Clock,
   Bookmark,
@@ -431,48 +433,68 @@ function AboutPage({
 }) {
   const features = [
     {
-      icon: HardDrive,
+      icon: ShieldCheck,
       title: 'Local-first storage',
+      hoverColor: 'hover:bg-blue-50 dark:hover:bg-blue-900/10',
       description:
-        'Every copied item is stored securely in your browser. Nothing leaves your device unless you sign in to enable cloud sync.',
+        'Every copied item is stored securely right in your browser\'s IndexedDB. Nothing leaves your device unless you choose to sign in and enable cloud sync — which is encrypted end to end between your devices. Your clipboard stays private, instant, and always accessible, even offline.',
     },
     {
       icon: Cloud,
       title: 'Sync across devices',
+      hoverColor: 'hover:bg-green-50 dark:hover:bg-green-900/10',
       description:
-        'Sign in with Google to enable cloud sync. Your clipboard history will be securely synced across all your devices.',
+        'Sign in with Google to sync your clipboard history across every device — phone, laptop, and tablet. Add an item on your PC and find it instantly on your mobile. Seamless, real-time, and always up to date.',
     },
     {
       icon: Clock,
       title: 'Auto-capture',
+      hoverColor: 'hover:bg-purple-50 dark:hover:bg-purple-900/10',
       description:
-        'Items you copy are captured automatically while the app is open. Grant clipboard permission when prompted to enable auto-capture.',
+        'Items you copy are captured automatically while the app is open. Just grant clipboard permission when prompted, and every copy lands in your history without you lifting a finger.',
     },
     {
       icon: Pencil,
       title: 'Add manually',
+      hoverColor: 'hover:bg-orange-50 dark:hover:bg-orange-900/10',
       description:
-        'Add any text to your clipboard history with a single tap — perfect for notes, links, or anything you want to keep handy.',
+        'Add any text to your clipboard history with a single tap — perfect for notes, links, code snippets, or anything you want to keep handy and reuse later.',
     },
     {
       icon: Bookmark,
       title: 'Bookmarks',
+      hoverColor: 'hover:bg-red-50 dark:hover:bg-red-900/10',
       description:
-        'Mark your most important items as bookmarks to keep them front and center whenever you need them.',
+        'Mark your most important items as bookmarks to keep them front and center. Bookmarked items stay pinned at the top so your frequently-used snippets are always one tap away.',
     },
     {
       icon: Tag,
       title: 'Tags',
+      hoverColor: 'hover:bg-indigo-50 dark:hover:bg-indigo-900/10',
       description:
-        'Tag items with keywords to organize your clipboard history and find anything in seconds.',
+        'Tag items with keywords to organize your clipboard history. Click any tag to instantly see all items carrying that tag — find anything in seconds, no scrolling required.',
+    },
+    {
+      icon: Search,
+      title: 'Realtime search',
+      hoverColor: 'hover:bg-pink-50 dark:hover:bg-pink-900/10',
+      description:
+        'Search your clipboard history in real time as you type. Instantly filter items by text, tags, or content — no waiting, no page reloads, just immediate results.',
+    },
+    {
+      icon: History,
+      title: 'Always at your fingertips',
+      hoverColor: 'hover:bg-amber-50 dark:hover:bg-amber-900/10',
+      description:
+        'The most recently added item always appears first. Whenever you tag, bookmark, or edit an item, it instantly jumps back to the top — so whatever you\'re actively using stays front and center, exactly where you expect it.',
     },
   ]
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
       <div className="text-center">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-accent-light text-accent mb-4 shrink-0">
-          <HardDrive className="w-6 h-6" />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-[var(--color-accent)] bg-white dark:border-white dark:bg-[var(--color-accent)] text-[var(--color-accent)] dark:text-white mb-4 shrink-0 transition-colors duration-200">
+          <Copy className="w-8 h-8" />
         </div>
         <h2 className="text-2xl font-bold text-text-primary mb-2">About Clipboard Manager</h2>
         <p className="text-text-muted">
@@ -481,16 +503,17 @@ function AboutPage({
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2">
         {features.map((feature) => (
           <div
             key={feature.title}
-            className="card-hover p-6 flex flex-col gap-3 group"
+            style={{ aspectRatio: 1, minHeight: 0 }}
+            className={`feature-card card-hover p-3 sm:p-6 flex flex-col gap-3 group rounded-lg border border-[var(--color-border)] transition-colors duration-200 ${feature.hoverColor} overflow-hidden`}
           >
-            <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center group-hover:bg-accent group-hover:text-white transition-colors duration-200">
-              <feature.icon className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center transition-colors duration-200">
+              <feature.icon className="w-6 h-6 text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors duration-200" />
             </div>
-            <h3 className="font-semibold text-text-primary group-hover:text-text-primary">
+            <h3 className="font-semibold text-text-primary group-hover:text-[var(--color-accent)] transition-colors duration-200">
               {feature.title}
             </h3>
             <p className="text-sm text-text-muted leading-relaxed">
@@ -1107,84 +1130,86 @@ export default function App() {
       </header>
 
       {/* Search Bar */}
-      <div className="bg-[var(--color-bg-primary)] border-b border-[var(--color-border)] px-4 sm:px-6 lg:px-8 py-5">
-        <div className="max-w-xl md:max-w-3xl mx-auto">
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                viewBox="0 0 24 24"
-                className="w-4 h-4 text-text-muted"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21l-4.3-4.3" />
-              </svg>
+      {aboutOpen !== 'about' && (
+        <div className="bg-[var(--color-bg-primary)] border-b border-[var(--color-border)] px-4 sm:px-6 lg:px-8 py-5">
+          <div className="max-w-xl md:max-w-3xl mx-auto">
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  viewBox="0 0 24 24"
+                  className="w-4 h-4 text-text-muted"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21l-4.3-4.3" />
+                </svg>
+              </div>
+              <input
+                type="search"
+                className="input pl-10 max-w-md md:max-w-none"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search clipboard history…"
+              />
+              {searchQuery.length > 0 && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                >
+                  <span className="text-text-muted font-bold">×</span>
+                </button>
+              )}
             </div>
-            <input
-              type="search"
-              className="input pl-10 max-w-md md:max-w-none"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search clipboard history…"
-            />
-            {searchQuery.length > 0 && (
-              <button
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute inset-y-0 right-0 pr-3 flex items-center"
-              >
-                <span className="text-text-muted font-bold">×</span>
-              </button>
-            )}
-          </div>
 
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <button
-              onClick={() => setFilterType(null)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                activeFilterType === null
-                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] shadow-[var(--shadow-sm)]'
-                  : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
-              }`}
-            >
-              All
-            </button>
-            <button
-              onClick={() => setFilterType('text')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                activeFilterType === 'text'
-                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
-                  : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
-              }`}
-            >
-              Text
-            </button>
-            <button
-              onClick={() => setFilterType('url')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                activeFilterType === 'url'
-                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
-                  : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
-              }`}
-            >
-              URL
-            </button>
-            <button
-              onClick={() => setFilterType('code')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                activeFilterType === 'code'
-                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
-                  : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
-              }`}
-            >
-              Code
-            </button>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <button
+                onClick={() => setFilterType(null)}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  activeFilterType === null
+                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] shadow-[var(--shadow-sm)]'
+                    : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
+                }`}
+              >
+                All
+              </button>
+              <button
+                onClick={() => setFilterType('text')}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  activeFilterType === 'text'
+                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                    : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
+                }`}
+              >
+                Text
+              </button>
+              <button
+                onClick={() => setFilterType('url')}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  activeFilterType === 'url'
+                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                    : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
+                }`}
+              >
+                URL
+              </button>
+              <button
+                onClick={() => setFilterType('code')}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  activeFilterType === 'code'
+                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                    : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
+                }`}
+              >
+                Code
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 min-h-[calc(100vh-200px)]">
         {aboutOpen !== 'about' && (
