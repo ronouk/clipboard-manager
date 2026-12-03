@@ -975,8 +975,8 @@ export default function App() {
                 tabIndex={0}
                 aria-label="Go home"
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-10 lg:h-10 rounded-lg bg-white border-[var(--color-accent)] dark:bg-[var(--color-accent)] dark:border-white flex items-center justify-center hover:bg-[var(--color-accent)] hover:border-white transition-colors">
-                  <Copy className="w-5 h-5 sm:w-6 sm:h-6 md:w-6 md:h-6 text-[var(--color-accent)] dark:text-white hover:text-white" />
+                <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-10 lg:h-10 rounded-lg bg-white border-[var(--color-accent)] dark:bg-[var(--color-accent)] dark:border-white flex items-center justify-center transition-colors">
+                  <Copy className="w-5 h-5 sm:w-6 sm:h-6 md:w-6 md:h-6 text-[var(--color-accent)] dark:text-white" />
                 </div>
                 <h1 className="text-base sm:text-lg md:text-xl lg:text-xl font-bold text-text-primary tracking-tight hover:text-white transition-colors">
                   Clipboard Manager

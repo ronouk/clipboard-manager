@@ -443,45 +443,31 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
     // Use functional update to avoid stale closure issues.
     setItems((prev) => {
       return prev.map((item) =>
-        item.id === id ? { ...item, bookmarked: !item.bookmarked } : item,
+        item.id === id
+          ? { ...item, bookmarked: !item.bookmarked, timestamp: Date.now() }
+          : item,
       )
     })
-    // Immediate push so bookmark toggle isn't lost if user navigates away.
-    if (user) {
-      try {
-        const updated = itemsRef.current.map((item) =>
-          item.id === id ? { ...item, bookmarked: !item.bookmarked } : item,
-        )
-        await syncItemsToCloud(updated, user.uid)
-        lastPushSigRef.current = updated.map(
-          (i) => i.id + ':' + i.timestamp + ':' + (i.bookmarked ? '1' : '0') + ':' + (i.tags?.join(',') || ''),
-        ).join('|')
-      } catch (e) {
-        console.error('Failed to sync bookmark to cloud:', e)
-      }
-    }
+    // Cloud push is handled by the debounced items effect (same path as addItem),
+    // which always syncs the current state with fresh timestamps. Refreshing
+    // timestamp here keeps React state in sync with IndexedDB (db.ts sets
+    // timestamp: Date.now()) so the pushed item wins the timestamp merge on
+    // other devices instead of being rejected as stale.
   }
 
   const setTagsAction = async (id: string, tags: string[]) => {
     await setTags(id, tags)
     // Use functional update to avoid stale closure issues.
     setItems((prev) => {
-      return prev.map((item) => (item.id === id ? { ...item, tags } : item))
+      return prev.map((item) =>
+        item.id === id ? { ...item, tags, timestamp: Date.now() } : item,
+      )
     })
-    // Immediate push so tag changes aren't lost.
-    if (user) {
-      try {
-        const updated = itemsRef.current.map((item) =>
-          item.id === id ? { ...item, tags } : item,
-        )
-        await syncItemsToCloud(updated, user.uid)
-        lastPushSigRef.current = updated.map(
-          (i) => i.id + ':' + i.timestamp + ':' + (i.bookmarked ? '1' : '0') + ':' + (i.tags?.join(',') || ''),
-        ).join('|')
-      } catch (e) {
-        console.error('Failed to sync tags to cloud:', e)
-      }
-    }
+    // Cloud push is handled by the debounced items effect (same path as addItem),
+    // which always syncs the current state with fresh timestamps. Refreshing
+    // timestamp here keeps React state in sync with IndexedDB (db.ts sets
+    // timestamp: Date.now()) so the pushed item wins the timestamp merge on
+    // other devices instead of being rejected as stale.
   }
 
   const syncNowAction = async () => {
