@@ -29,7 +29,7 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
       manifest: {
         name: 'Clipboard Manager',
-        short_name: 'ClipManager',
+        short_name: 'Clipboard',
         description: 'Local-first clipboard history with optional Google cloud sync',
         theme_color: '#0f172a',
         background_color: '#ffffff',

@@ -72,6 +72,9 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
   // Flag to skip pushing when a change came from the cloud snapshot.
   const fromCloudRef = useRef(false)
 
+  // Flag to suppress cloud subscription merges while a full clear is in progress.
+  const isClearingRef = useRef(false)
+
   // Persist items to IndexedDB so local db operations (toggleBookmark, setTags,
   // updateItem) can find items that originated from the cloud. Cloud items pulled
   // via pullItemsFromCloud or onSnapshot live in React state but are not written
@@ -306,6 +309,8 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
         const local = itemsRef.current
         const merged = [...local]
         for (const cloudItem of cloudItems) {
+          // Skip merge while clearing all items to prevent re-adding just-deleted items.
+          if (isClearingRef.current) return
           const existing = merged.find((i) => i.id === cloudItem.id)
           if (!existing) {
             merged.push(cloudItem)
@@ -411,28 +416,35 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
   }
 
   const clearHistoryAction = async () => {
-    // Snapshot the current clipboard first so the clipboard monitor (which
-    // polls every second) doesn't re-add the current clipboard content after
-    // we clear items but before lastClipboardText is updated.
+    // Suppress cloud subscription merges while clearing, so just-deleted
+    // cloud items don't get re-added to state/IndexedDB.
+    isClearingRef.current = true
     try {
-      const text = await readClipboard()
-      if (text) setLastClipboardText(text)
-    } catch {
-      // Ignore - clipboard permission may not be granted or insecure context.
-    }
-
-    await clearAllItems()
-    setItems([])
-    if (user) {
+      // Snapshot the current clipboard first so the clipboard monitor (which
+      // polls every second) doesn't re-add the current clipboard content after
+      // we clear items but before lastClipboardText is updated.
       try {
-        // Delete all cloud items for this user.
-        const firestoreItems = await pullItemsFromCloud(user.uid)
-        for (const item of firestoreItems) {
-          await deleteItemFromCloud(user.uid, item.id)
-        }
-      } catch (e) {
-        console.error('Failed to clear cloud items:', e)
+        const text = await readClipboard()
+        if (text) setLastClipboardText(text)
+      } catch {
+        // Ignore - clipboard permission may not be granted or insecure context.
       }
+
+      await clearAllItems()
+      setItems([])
+      if (user) {
+        try {
+          // Delete all cloud items for this user.
+          const firestoreItems = await pullItemsFromCloud(user.uid)
+          for (const item of firestoreItems) {
+            await deleteItemFromCloud(user.uid, item.id)
+          }
+        } catch (e) {
+          console.error('Failed to clear cloud items:', e)
+        }
+      }
+    } finally {
+      isClearingRef.current = false
     }
   }
 

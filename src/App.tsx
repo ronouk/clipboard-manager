@@ -9,7 +9,6 @@ import {
   Info,
   Search,
   ShieldCheck,
-  HardDrive,
   History,
   Cloud,
   Clock,
@@ -21,7 +20,6 @@ import {
   Trash2,
   Edit,
   Link,
-  Code,
   FileText,
   Check,
   User,
@@ -620,24 +618,17 @@ function ClipboardItemCard({
 
   const displayText = isExpanded ? item.text : item.text.length > 200 ? item.text.slice(0, 200) + '…' : item.text
   const hasUrl = isUrl(item.text)
-  const isCode =
-    /\b(const|let|var|function|return|print|import|export)\b/.test(item.text) ||
-    /\b\w+\s*=\s*\w/.test(item.text) ||
-    /[{}\[\]]/.test(item.text)
   const tags = item.tags ?? []
   const isBookmarked = !!item.bookmarked
 
   const getTypeLabel = () => {
     if (hasUrl) return 'URL'
-    if (isCode) return 'Code'
     return 'Text'
   }
 
   const typeColor = hasUrl
     ? 'text-[var(--color-info)] bg-[var(--color-info-light)] border-[var(--color-info-light)]'
-    : isCode
-      ? 'text-[var(--color-danger)] bg-[var(--color-danger-light)] border-[var(--color-danger-light)]'
-      : 'text-[var(--color-accent)] bg-[var(--color-accent-light)] border-[var(--color-accent-light)]'
+    : 'text-[var(--color-accent)] bg-[var(--color-accent-light)] border-[var(--color-accent-light)]'
 
   return (
     <div
@@ -708,8 +699,6 @@ function ClipboardItemCard({
           <span className={`badge ${typeColor}`}>
             {hasUrl ? (
               <Link className="w-3 h-3" />
-            ) : isCode ? (
-              <Code className="w-3 h-3" />
             ) : (
               <FileText className="w-3 h-3" />
             )}
@@ -786,6 +775,24 @@ export default function App() {
   const { user, signInWithGoogle, signOut } = useAuth()
   const { theme, resolvedTheme, setTheme } = useTheme()
 
+  // Issue: preserve scroll position when items reorder (e.g., toggling bookmark/tag moves item to top)
+  const scrollYRef = useRef(0)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      scrollYRef.current = window.scrollY
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  // Restore scroll position after items change to prevent the page from jumping to top
+  useLayoutEffect(() => {
+    if (scrollYRef.current > 0) {
+      window.scrollTo(0, scrollYRef.current)
+    }
+  }, [items])
+
   const [addDialogOpen, setAddDialogOpen] = useState(false)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
@@ -825,7 +832,7 @@ export default function App() {
       return ''
     }
   })
-  const [activeFilterType, setFilterType] = useState<'text' | 'url' | 'code' | null>(null)
+  const [activeFilterType, setFilterType] = useState<'text' | 'url' | null>(null)
   const insecureContext = !isSecureContext()
 
   useEffect(() => {
@@ -948,17 +955,11 @@ export default function App() {
     return items.filter((item) => {
       if (aboutOpen === 'bookmarks' && !item.bookmarked) return false
       if (activeTag && !item.tags?.includes(activeTag)) return false
-      // Issue #11: Code filter should show code content, text filter should show text content
-      if (activeFilterType === 'code') {
-        const isCode =
-          /\b(const|let|var|function|return|print|import|export)\b/.test(item.text) ||
-          /\b\w+\s*=\s*\w/.test(item.text) ||
-          /[{}\[\]]/.test(item.text)
-        if (!isCode || isUrl(item.text)) return false
-      } else if (activeFilterType === 'url') {
+      // Issue #11: Code filter removed; only Text and URL types remain
+      if (activeFilterType === 'url') {
         if (!isUrl(item.text)) return false
       } else if (activeFilterType === 'text') {
-        if (isUrl(item.text) || /[\{\}\(\);=]/.test(item.text)) return false
+        if (isUrl(item.text)) return false
       }
       if (q && !item.text.toLowerCase().includes(q) && !item.tags?.some((t) => t.includes(q))) return false
       return true
@@ -1195,16 +1196,6 @@ export default function App() {
                 }`}
               >
                 URL
-              </button>
-              <button
-                onClick={() => setFilterType('code')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  activeFilterType === 'code'
-                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
-                    : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
-                }`}
-              >
-                Code
               </button>
             </div>
           </div>
