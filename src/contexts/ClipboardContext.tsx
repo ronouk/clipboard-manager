@@ -388,6 +388,16 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
   }
 
   const clearHistoryAction = async () => {
+    // Snapshot the current clipboard first so the clipboard monitor (which
+    // polls every second) doesn't re-add the current clipboard content after
+    // we clear items but before lastClipboardText is updated.
+    try {
+      const text = await readClipboard()
+      if (text) setLastClipboardText(text)
+    } catch {
+      // Ignore - clipboard permission may not be granted or insecure context.
+    }
+
     await clearAllItems()
     setItems([])
     if (user) {
@@ -401,15 +411,19 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
         console.error('Failed to clear cloud items:', e)
       }
     }
+  }
+
+  const clearAllBookmarksAction = async () => {
+    // Snapshot the current clipboard first so the clipboard monitor
+    // (which polls every second) doesn't re-add clipboard content
+    // after we clear bookmarked items but before lastClipboardText is updated.
     try {
       const text = await readClipboard()
       if (text) setLastClipboardText(text)
     } catch {
       // Ignore - clipboard permission may not be granted or insecure context.
     }
-  }
 
-  const clearAllBookmarksAction = async () => {
     const bookmarked = items.filter((item) => item.bookmarked)
     for (const item of bookmarked) {
       await deleteItem(item.id)
