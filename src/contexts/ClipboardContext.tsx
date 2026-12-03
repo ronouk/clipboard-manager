@@ -72,6 +72,23 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
   // Flag to skip pushing when a change came from the cloud snapshot.
   const fromCloudRef = useRef(false)
 
+  // Persist items to IndexedDB so local db operations (toggleBookmark, setTags,
+  // updateItem) can find items that originated from the cloud. Cloud items pulled
+  // via pullItemsFromCloud or onSnapshot live in React state but are not written
+  // to IndexedDB unless persisted here.
+  const persistItemsToLocalDB = useCallback(
+    async (items: ClipboardItem[]) => {
+      for (const item of items) {
+        try {
+          await addItem(item)
+        } catch {
+          // Ignore individual write failures; not fatal for sync.
+        }
+      }
+    },
+    [addItem],
+  )
+
   // Cloud-items ref for the real-time subscription.
   const cloudItemsRef = useRef<ClipboardItem[]>([])
 
@@ -256,6 +273,9 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
 
         merged.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
         setItems(merged)
+        // Persist merged items to IndexedDB so local db operations (toggle,
+        // tags, edit) can find items that originated from the cloud.
+        await persistItemsToLocalDB(merged)
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e)
         setSyncError(`Cloud sync error: ${msg}`)
@@ -268,7 +288,7 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [user])
+  }, [user, persistItemsToLocalDB])
 
   // Subscribe to real-time cloud changes so items from other devices appear
   // live instead of waiting for a manual sync. Cloud wins on timestamp.
@@ -278,7 +298,7 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
     let unsubscribe: (() => void) | null = null
 
     const start = async () => {
-      unsubscribe = subscribeToCloud(user.uid, (cloudItems) => {
+      unsubscribe = subscribeToCloud(user.uid, async (cloudItems) => {
         cloudItemsRef.current = cloudItems
         fromCloudRef.current = true
 
@@ -301,6 +321,9 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
         }
         merged.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
         setItems(merged)
+        // Persist merged items to IndexedDB so local db operations work on
+        // items that originated from the cloud.
+        await persistItemsToLocalDB(merged)
         // Mark this signature as already-synced so the push effect doesn't
         // echo the just-received cloud data back to the cloud (avoids a loop).
         lastPushSigRef.current = merged
@@ -315,7 +338,7 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
     return () => {
       unsubscribe?.()
     }
-  }, [user])
+  }, [user, persistItemsToLocalDB])
 
   // Push local changes to the cloud whenever items change and user is signed in.
   // Debounced + signature-checked so it doesn't block the UI or re-push unchanged data.
@@ -497,6 +520,9 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
       }
       merged.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
       setItems(merged)
+      // Persist merged items to IndexedDB so local db operations work on
+      // items that originated from the cloud.
+      await persistItemsToLocalDB(merged)
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       setSyncError(`Cloud sync error: ${msg}`)
