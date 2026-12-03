@@ -342,7 +342,7 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t)
   }, [items, user])
 
-  const addItemAction = async (text: string) => {
+  const addItemAction = async (text: string, tags?: string[]) => {
     if (!text.trim()) return
 
     const newItem: ClipboardItem = {
@@ -351,7 +351,7 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
       timestamp: Date.now(),
       source: user ? 'synced' : 'local',
       bookmarked: false,
-      tags: [],
+      tags: tags ?? [],
     }
 
     await addItem(newItem)

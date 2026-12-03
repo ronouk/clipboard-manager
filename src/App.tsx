@@ -632,7 +632,7 @@ function ClipboardItemCard({
         }
       }}
     >
-      <div className="flex flex-col gap-3 w-full">
+      <div className="flex flex-col gap-3 w-full pr-[56px]">
         {/* Content */}
         <div className="flex items-start gap-2">
           {copied ? (
@@ -641,7 +641,7 @@ function ClipboardItemCard({
               <span className="text-sm font-medium">Copied to clipboard</span>
             </div>
           ) : (
-            <p className="text-sm text-text-primary leading-relaxed break-words flex-1">{displayText}</p>
+            <p className="text-sm text-text-primary leading-relaxed break-all flex-1">{displayText}</p>
           )}
         </div>
 
