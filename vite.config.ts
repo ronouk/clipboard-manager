@@ -17,7 +17,11 @@ const serverConfig: ServerOptions = {
   },
 }
 
+// GitHub Pages project site base path: /<repo-name>/
+const base = process.env.PAGES_BASE_PATH || '/'
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -31,8 +35,8 @@ export default defineConfig({
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait-primary',
-        scope: '/',
-        start_url: '/',
+        scope: base,
+        start_url: base,
         icons: [
           {
             src: 'pwa-192x192.png',
