@@ -130,7 +130,7 @@ function AddItemDialog({
             <div className="mt-4 flex flex-wrap gap-2">
               {itemTags.map((tag) => (
                 <div key={tag} className="tag">
-                  {tag}
+                  #{tag}
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
@@ -258,7 +258,7 @@ function EditItemDialog({
             <div className="mt-4 flex flex-wrap gap-2">
               {itemTags.map((tag) => (
                 <div key={tag} className="tag">
-                  {tag}
+                  #{tag}
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
@@ -515,12 +515,14 @@ function ClipboardItemCard({
   onEdit,
   onDelete,
   onToggleBookmark,
+  onTagClick,
 }: {
   item: ClipboardItem
   onCopy: (e?: React.MouseEvent) => void
   onEdit: () => void
   onDelete: () => void
   onToggleBookmark: () => void
+  onTagClick: (tag: string) => void
 }) {
   const [showMenu, setShowMenu] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -656,10 +658,11 @@ function ClipboardItemCard({
                 key={tag}
                 onClick={(e) => {
                   e.stopPropagation()
+                  onTagClick?.(tag)
                 }}
                 className="tag text-xs"
               >
-                {tag}
+                #{tag}
               </button>
             ))}
           </div>
@@ -706,7 +709,7 @@ function ClipboardItemCard({
         </button>
 
         {showMenu && (
-          <div className={`menu-dropdown z-[100] ${isMenuPositionedUpward ? 'menu-dropdown-upward' : ''}`}>
+          <div className={isMenuPositionedUpward ? 'menu-dropdown-upward z-[100]' : 'menu-dropdown z-[100]'}>
             <button
               onClick={handleCopy}
               className="menu-item"
@@ -939,7 +942,19 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between py-[15px] min-h-[64px]">
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 rounded-lg p-2 min-h-[48px] transition-colors hover:bg-[var(--color-accent)] hover:text-white">
+              <div
+                className="flex items-center gap-2 rounded-lg p-2 min-h-[48px] transition-colors hover:bg-[var(--color-accent)] hover:text-white"
+                onClick={goHome}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    goHome()
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label="Go home"
+              >
                 <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-10 lg:h-10 rounded-lg bg-white border-[var(--color-accent)] dark:bg-[var(--color-accent)] dark:border-white flex items-center justify-center hover:bg-[var(--color-accent)] hover:border-white transition-colors">
                   <Copy className="w-5 h-5 sm:w-6 sm:h-6 md:w-6 md:h-6 text-[var(--color-accent)] dark:text-white hover:text-white" />
                 </div>
@@ -1156,7 +1171,7 @@ export default function App() {
           <>
             {/* Active tag filter banner */}
             {activeTag && (
-              <div className="mb-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-warning-light border border-[var(--color-warning)]">
+              <div className="mb-4 mx-auto max-w-xl md:max-w-3xl flex items-center gap-2 px-3 py-2 rounded-lg bg-warning-light border border-[var(--color-warning)]">
                 <span className="text-sm text-warning">Showing items tagged “{activeTag}”</span>
                 <button
                   onClick={() => setActiveTag(null)}
@@ -1264,6 +1279,11 @@ export default function App() {
                       handleDelete(item.id)
                     }}
                     onToggleBookmark={() => toggleBookmark(item.id)}
+                    onTagClick={(tag) => {
+                      setActiveTag(tag)
+                      setFilterType(null)
+                      showToast(`Clipboard item with #${tag} tag`, 'info')
+                    }}
                   />
                 ))}
               </div>

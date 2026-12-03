@@ -171,6 +171,7 @@
 
   .textarea {
     @apply input min-h-[100px] resize-y;
+    overflow-y: auto;
   }
 
   .card {
@@ -280,7 +281,7 @@
   }
 
   .animate-in {
-    animation: animateIn var(--transition-normal) ease-out forwards;
+    animation: animateIn var(--transition-normal) forwards;
   }
 
   .fade-in-0 {

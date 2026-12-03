@@ -72,7 +72,7 @@ export function TagDialog({
             <div>
               {tags.map((tag) => (
                 <div key={tag}>
-                  <span>{tag}</span>
+                  <span>#{tag}</span>
                   <button
                     onClick={() => removeTag(tag)}
                     aria-label={`Remove tag ${tag}`}
