@@ -118,8 +118,4 @@ export function setLastClipboardText(text: string): void {
   }
 }
 
-export function getLastClipboardText(): string {
-  return lastClipboardText
-}
-
 export { isSecureContext }

@@ -15,12 +15,6 @@ export interface User {
   photoURL: string | null
 }
 
-export interface SyncStatus {
-  status: 'idle' | 'syncing' | 'synced' | 'error'
-  lastSync: number | null
-  error: string | null
-}
-
 export interface ClipboardContextType {
   items: ClipboardItem[]
   isLoading: boolean
