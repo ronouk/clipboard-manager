@@ -18,7 +18,7 @@ const serverConfig: ServerOptions = {
 }
 
 // GitHub Pages project site base path: /<repo-name>/
-const base = process.env.PAGES_BASE_PATH || '/'
+const base = process.env.PAGES_BASE_PATH || '/clipboard-manager/'
 
 export default defineConfig({
   base,
