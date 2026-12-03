@@ -409,6 +409,21 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const clearAllBookmarksAction = async () => {
+    const bookmarked = items.filter((item) => item.bookmarked)
+    for (const item of bookmarked) {
+      await deleteItem(item.id)
+      if (user) {
+        try {
+          await deleteItemFromCloud(user.uid, item.id)
+        } catch (e) {
+          console.error('Failed to delete bookmarked item from cloud:', e)
+        }
+      }
+    }
+    setItems((prev) => prev.filter((item) => !item.bookmarked))
+  }
+
   const toggleBookmarkAction = async (id: string) => {
     await toggleBookmark(id)
     // Use functional update to avoid stale closure issues.
@@ -503,6 +518,7 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
         deleteItem: deleteItemAction,
         copyItem: copyItemAction,
         clearHistory: clearHistoryAction,
+        clearAllBookmarks: clearAllBookmarksAction,
         syncNow: syncNowAction,
         toggleBookmark: toggleBookmarkAction,
         setTags: setTagsAction,

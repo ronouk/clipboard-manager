@@ -1,5 +1,5 @@
 import React from 'react'
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+import { useState, useCallback, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   Copy,
   Pencil,
@@ -105,7 +105,7 @@ function AddItemDialog({
       <div className="dialog-backdrop" onClick={onClose} aria-hidden="true" />
       <div className="dialog-content">
         <div className="p-6">
-          <div className="flex items-start gap-3 mb-4">
+          <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-lg bg-accent-light flex items-center justify-center text-accent shrink-0">
               <Plus className="w-4 h-4" />
             </div>
@@ -118,14 +118,16 @@ function AddItemDialog({
               </p>
             </div>
           </div>
-          <textarea
-            className="textarea"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={5}
-            placeholder="Paste or type text here..."
-            autoFocus
-          />
+          <div className="textarea-wrap">
+            <textarea
+              className="textarea border-none bg-transparent focus:ring-0 focus:border-transparent"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={5}
+              placeholder="Paste or type text here..."
+              autoFocus
+            />
+          </div>
           {itemTags.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {itemTags.map((tag) => (
@@ -237,7 +239,7 @@ function EditItemDialog({
       <div className="dialog-backdrop" onClick={onClose} aria-hidden="true" />
       <div className="dialog-content">
         <div className="p-6">
-          <div className="flex items-start gap-3 mb-4">
+          <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-lg bg-info-light flex items-center justify-center text-info shrink-0">
               <Pencil className="w-4 h-4" />
             </div>
@@ -247,13 +249,15 @@ function EditItemDialog({
               </h2>
             </div>
           </div>
-          <textarea
-            className="textarea"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={5}
-            autoFocus
-          />
+          <div className="textarea-wrap">
+            <textarea
+              className="textarea border-none bg-transparent focus:ring-0 focus:border-transparent"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={5}
+              autoFocus
+            />
+          </div>
           {itemTags.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {itemTags.map((tag) => (
@@ -345,7 +349,7 @@ function ConfirmDialog({
       <div className="dialog-backdrop" onClick={onClose} aria-hidden="true" />
       <div className="dialog-content">
         <div className="p-6">
-          <div className="flex items-start gap-3 mb-4">
+          <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-lg bg-danger-light flex items-center justify-center text-danger shrink-0">
               <Trash2 className="w-4 h-4" />
             </div>
@@ -390,7 +394,7 @@ function ClipboardConfirmDialog({
       <div className="dialog-backdrop" onClick={onClose} aria-hidden="true" />
       <div className="dialog-content">
         <div className="p-6">
-          <div className="flex items-start gap-3 mb-4">
+          <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-lg bg-info-light flex items-center justify-center text-info shrink-0">
               <Copy className="w-4 h-4" />
             </div>
@@ -528,6 +532,7 @@ function ClipboardItemCard({
   const [copied, setCopied] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const menuPanelRef = useRef<HTMLDivElement>(null)
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [isMenuPositionedUpward, setMenuPositionedUpward] = useState(false)
 
@@ -547,12 +552,14 @@ function ClipboardItemCard({
     }
   }, [])
 
-  useEffect(() => {
-    if (showMenu && menuRef.current) {
-      const menuRect = menuRef.current.getBoundingClientRect()
-      const isNearBottom = menuRect.bottom > window.innerHeight - 10
-      setMenuPositionedUpward(isNearBottom)
-    }
+  useLayoutEffect(() => {
+    if (!showMenu || !menuRef.current) return
+    const panel = menuPanelRef.current
+    const cardRect = menuRef.current.getBoundingClientRect()
+    const menuHeight = panel ? panel.getBoundingClientRect().height : 160
+    const spaceBelow = window.innerHeight - cardRect.bottom
+    const shouldGoUp = spaceBelow < menuHeight + 8
+    setMenuPositionedUpward(shouldGoUp)
   }, [showMenu])
 
   const handleCopy = (e?: React.MouseEvent) => {
@@ -709,7 +716,7 @@ function ClipboardItemCard({
         </button>
 
         {showMenu && (
-          <div className={isMenuPositionedUpward ? 'menu-dropdown-upward z-[100]' : 'menu-dropdown z-[100]'}>
+          <div ref={menuPanelRef} className={isMenuPositionedUpward ? 'menu-dropdown-upward z-[100]' : 'menu-dropdown z-[100]'}>
             <button
               onClick={handleCopy}
               className="menu-item"
@@ -748,6 +755,7 @@ export default function App() {
     deleteItem,
     copyItem,
     clearHistory,
+    clearAllBookmarks,
     toggleBookmark,
     setTags,
     syncError,
@@ -766,6 +774,7 @@ export default function App() {
   const [clipboardConfirmationOpen, setClipboardConfirmationOpen] = useState(false)
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false)
+  const [clearBookmarksOpen, setClearBookmarksOpen] = useState(false)
 
   // Issue #9: Default page should be 'home', not 'about'
   const [aboutOpen, setAboutOpen] = useState<Page>(() => {
@@ -864,6 +873,17 @@ export default function App() {
   const handleClearHistory = useCallback(() => {
     setClearConfirmOpen(true)
   }, [])
+
+  const handleClearBookmarks = useCallback(async () => {
+    try {
+      await clearAllBookmarks()
+      showToast('All bookmarks cleared', 'info')
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      showToast(`Clear bookmarks failed: ${msg}`, 'info')
+      console.error('Clear bookmarks failed:', e)
+    }
+  }, [clearAllBookmarks, showToast])
 
   useEffect(() => {
     if (syncError) {
@@ -1237,19 +1257,23 @@ export default function App() {
                       : 'No clipboard history yet'}
                 </h2>
                 <p className="text-text-muted mb-6 max-w-sm">
-                  Copied items will appear here automatically while the app is open.
+                  {aboutOpen === 'bookmarks'
+                    ? 'Bookmarked items will appear here automatically'
+                    : activeTag
+                      ? `Items tagged "${activeTag}" will appear here automatically`
+                      : 'Copied items will appear here automatically while the app is open.'}
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start w-full sm:w-auto">
                   <button
                     onClick={() => setAddDialogOpen(true)}
-                    className="btn-primary"
+                    className="w-full sm:w-auto btn-primary"
                   >
                     <Pencil className="w-4 h-4" />
-                    Add manually
+                    Add item manually
                   </button>
                   <button
                     onClick={() => setAboutOpen('about')}
-                    className="btn-secondary"
+                    className="w-full sm:w-auto btn-secondary"
                   >
                     <Info className="w-4 h-4" />
                     About
@@ -1289,14 +1313,27 @@ export default function App() {
               </div>
             )}
 
-            <div className="mt-8 flex justify-center">
-              <button
-                onClick={handleClearHistory}
-                className="btn-ghost text-text-muted hover:text-text-primary hover:bg-[var(--color-bg-hover)]"
-              >
-                Clear all history
-              </button>
-            </div>
+            {/* Clear buttons - only on homepage with no type/tag filter active, and only when not empty */}
+            {aboutOpen === 'home' && !activeFilterType && !activeTag && filteredItems.length > 0 && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  onClick={handleClearHistory}
+                  className="btn-secondary min-h-[38px] border-[var(--color-danger)] text-danger hover:bg-[var(--color-danger-light)] hover:text-[var(--color-danger-hover)]"
+                >
+                  Clear all history
+                </button>
+              </div>
+            )}
+            {aboutOpen === 'bookmarks' && filteredItems.length > 0 && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  onClick={() => setClearBookmarksOpen(true)}
+                  className="btn-ghost text-text-muted hover:text-text-primary hover:bg-[var(--color-bg-hover)]"
+                >
+                  Clear all bookmarks
+                </button>
+              </div>
+            )}
           </>
         )}
       </main>
@@ -1394,6 +1431,18 @@ export default function App() {
         onConfirm={() => {
           setClearConfirmOpen(false)
           clearHistory()
+        }}
+        confirmLabel="Clear all"
+        destructive
+      />
+      <ConfirmDialog
+        open={clearBookmarksOpen}
+        title="Clear all bookmarks?"
+        message="This will delete all bookmarked items from your device and the cloud."
+        onClose={() => setClearBookmarksOpen(false)}
+        onConfirm={() => {
+          setClearBookmarksOpen(false)
+          handleClearBookmarks()
         }}
         confirmLabel="Clear all"
         destructive

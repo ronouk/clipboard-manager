@@ -89,6 +89,7 @@
     line-height: 1.6;
     min-height: 100vh;
     margin: 0;
+    overflow-x: hidden;
     transition: background-color var(--transition-normal), color var(--transition-normal);
   }
 
@@ -171,7 +172,12 @@
 
   .textarea {
     @apply input min-h-[100px] resize-y;
-    overflow-y: auto;
+    overflow: auto;
+    overflow-x: hidden;
+  }
+
+  .textarea-wrap {
+    @apply relative overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-primary)];
   }
 
   .card {
@@ -205,7 +211,7 @@
   }
 
   .menu-dropdown-upward {
-    @apply absolute right-0 bottom-full z-[var(--z-dropdown)] mb-1 min-w-[180px]
+    @apply absolute right-0 bottom-full z-[var(--z-dropdown)] mb-1 min-w-[220px]
            bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-lg shadow-[var(--shadow-lg)]
            overflow-hidden;
   }
