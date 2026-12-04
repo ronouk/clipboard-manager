@@ -35,6 +35,21 @@ import { isUrl } from './utils/format'
 
 type Page = 'home' | 'bookmarks' | 'about'
 
+// ========== Pen Icon (Font Awesome pen-to-square) ==========
+// Exact path data from https://fontawesome.com/icons/classic/solid/pen-to-square
+// Light mode: #22c55e, Dark mode: white
+function PenIcon({ className }: { className?: string }) {
+  const { resolvedTheme } = useTheme()
+  return (
+    <svg viewBox="0 0 640 640" className={className} fill="none">
+      <path
+        fill={resolvedTheme === 'dark' ? 'white' : '#22c55e'}
+        d="M535.6 85.7C513.7 63.8 478.3 63.8 456.4 85.7L432 110.1L529.9 208L554.3 183.6C576.2 161.7 576.2 126.3 554.3 104.4L535.6 85.7zM236.4 305.7C230.3 311.8 225.6 319.3 222.9 327.6L193.3 416.4C190.4 425 192.7 434.5 199.1 441C205.5 447.5 215 449.7 223.7 446.8L312.5 417.2C320.7 414.5 328.2 409.8 334.4 403.7L496 241.9L398.1 144L236.4 305.7zM160 128C107 128 64 171 64 224L64 480C64 533 107 576 160 576L416 576C469 576 512 533 512 480L512 384C512 366.3 497.7 352 480 352C462.3 352 448 366.3 448 384L448 480C448 497.7 433.7 512 416 512L160 512C142.3 512 128 497.7 128 480L128 224C128 206.3 142.3 192 160 192L256 192C273.7 192 288 177.7 288 160C288 142.3 273.7 128 256 128L160 128z"
+      />
+    </svg>
+  )
+}
+
 // ========== Tooltip Component ==========
 function Tooltip({ children, label }: { children: React.ReactElement; label: string }) {
   const [visible, setVisible] = useState(false)
@@ -492,7 +507,7 @@ function AboutPage({
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
       <div className="text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-[var(--color-accent)] bg-white dark:border-white dark:bg-[var(--color-accent)] text-[var(--color-accent)] dark:text-white mb-4 shrink-0 transition-colors duration-200">
-          <Copy className="w-8 h-8" />
+          <PenIcon className="w-8 h-8" />
         </div>
         <h2 className="text-2xl font-bold text-text-primary mb-2">About Clipboard Manager</h2>
         <p className="text-text-muted">
@@ -1000,7 +1015,7 @@ export default function App() {
                 aria-label="Go home"
               >
                 <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-10 lg:h-10 rounded-lg bg-white border-[var(--color-accent)] dark:bg-[var(--color-accent)] dark:border-white flex items-center justify-center transition-colors">
-                  <Copy className="w-5 h-5 sm:w-6 sm:h-6 md:w-6 md:h-6 text-[var(--color-accent)] dark:text-white" />
+                  <PenIcon className="w-5 h-5 sm:w-6 sm:h-6 md:w-6 md:h-6" />
                 </div>
                 <h1 className="text-base sm:text-lg md:text-xl lg:text-xl font-bold text-text-primary tracking-tight hover:text-white transition-colors">
                   Clipboard Manager

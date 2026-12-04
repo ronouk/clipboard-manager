@@ -5,3 +5,7 @@ vite.config.tsbuildinfo
 dist/
 .superpowers/
 *.tsbuildinfo
+# Local SSL certs (mkcert) - never commit
+key.pem
+cert.pem
+openssl.cnf

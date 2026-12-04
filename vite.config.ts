@@ -3,7 +3,15 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 import type { UserConfig, ServerOptions } from 'vite'
+
+// Local SSL certs (mkcert). Follows CLAUDE.md section 7 — certs live outside the repo.
+// Falls back cleanly on CI/other machines when no local certs are present.
+const certDir = path.join(os.homedir(), 'AppData', 'Local', 'Local-SSL-Certificates')
+const keyPath = path.join(certDir, 'localhost+2-key.pem')
+const certPath = path.join(certDir, 'localhost+2.pem')
+const hasCerts = fs.existsSync(keyPath) && fs.existsSync(certPath)
 
 // Default dev server: HTTPS on port 4175 (your reserved ngrok domain forwards here).
 // No env vars or flags needed — just run `npm run dev`.
@@ -11,10 +19,12 @@ const serverConfig: ServerOptions = {
   port: 4175,
   host: true,
   allowedHosts: true,
-  https: {
-    key: fs.readFileSync(path.join(process.cwd(), 'key.pem')),
-    cert: fs.readFileSync(path.join(process.cwd(), 'cert.pem')),
-  },
+  ...(hasCerts && {
+    https: {
+      key: fs.readFileSync(keyPath),
+      cert: fs.readFileSync(certPath),
+    },
+  }),
 }
 
 // GitHub Pages project site base path: /<repo-name>/
