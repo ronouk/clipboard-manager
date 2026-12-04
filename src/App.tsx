@@ -348,6 +348,7 @@ function ConfirmDialog({
   onConfirm,
   confirmLabel = 'Delete',
   destructive = false,
+  icon: Icon = Trash2,
 }: {
   open: boolean
   title: string
@@ -356,6 +357,7 @@ function ConfirmDialog({
   onConfirm: () => void
   confirmLabel?: string
   destructive?: boolean
+  icon?: React.ComponentType<{ className?: string }>
 }) {
   if (!open) return null
 
@@ -366,7 +368,7 @@ function ConfirmDialog({
         <div className="p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-lg bg-danger-light flex items-center justify-center text-danger shrink-0">
-              <Trash2 className="w-4 h-4" />
+              <Icon className="w-4 h-4" />
             </div>
             <div>
               <h2 id="confirm-title" className="text-lg font-semibold text-text-primary">
@@ -450,14 +452,14 @@ function AboutPage({
       title: 'Local-first storage',
       hoverColor: 'hover:bg-blue-50 dark:hover:bg-blue-900/10',
       description:
-        'Every copied item is stored securely right in your browser\'s IndexedDB. Nothing leaves your device unless you choose to sign in and enable cloud sync — which is encrypted end to end between your devices. Your clipboard stays private, instant, and always accessible, even offline.',
+        'Every item you copy while signed out is stored securely in your browser\'s IndexedDB — only on this device. Local items never cross into the cloud, even if you sign in later.',
     },
     {
       icon: Cloud,
-      title: 'Sync across devices',
+      title: 'Cloud storage',
       hoverColor: 'hover:bg-green-50 dark:hover:bg-green-900/10',
       description:
-        'Sign in with Google to sync your clipboard history across every device — phone, laptop, and tablet. Add an item on your PC and find it instantly on your mobile. Seamless, real-time, and always up to date.',
+        'Sign in with Google to store items in the cloud and reach them across your devices. Local items stay local and cloud items stay in the cloud — nothing crosses between them when you sign in or out.',
     },
     {
       icon: Clock,
@@ -848,6 +850,7 @@ export default function App() {
     }
   })
   const [activeFilterType, setFilterType] = useState<'text' | 'url' | null>(null)
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false)
   const insecureContext = !isSecureContext()
 
   useEffect(() => {
@@ -1079,7 +1082,7 @@ export default function App() {
                   )}
                   <Tooltip label="Sign out">
                     <button
-                      onClick={signOut}
+                      onClick={() => setSignOutConfirmOpen(true)}
                       title="Sign out"
                       className="btn-secondary text-danger hover:bg-danger-light hover:text-danger-hover"
                     >
@@ -1137,7 +1140,7 @@ export default function App() {
               </Tooltip>
               {user ? (
                 <Tooltip label="Sign out">
-                  <button onClick={signOut} title="Sign out" className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center text-danger hover:bg-danger-light hover:text-danger-hover">
+                  <button onClick={() => setSignOutConfirmOpen(true)} title="Sign out" className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center text-danger hover:bg-danger-light hover:text-danger-hover">
                     <LogOut className="w-4 h-4" />
                   </button>
                 </Tooltip>
@@ -1468,7 +1471,7 @@ export default function App() {
       <ConfirmDialog
         open={clearConfirmOpen}
         title="Clear all history?"
-        message={user ? "This will delete all clipboard items from your device and the cloud." : "This will delete all clipboard items from your device."}
+        message={user ? "This will delete all clipboard items from the cloud. Your local clipboard history on this device will stay unchanged." : "This will delete all clipboard items from this device."}
         onClose={() => setClearConfirmOpen(false)}
         onConfirm={() => {
           setClearConfirmOpen(false)
@@ -1480,7 +1483,7 @@ export default function App() {
       <ConfirmDialog
         open={clearBookmarksOpen}
         title="Clear all bookmarks?"
-        message={user ? "This will delete all bookmarked items from your device and the cloud." : "This will delete all bookmarked items from your device."}
+        message={user ? "This will delete all bookmarked items from the cloud." : "This will delete all bookmarked items from this device."}
         onClose={() => setClearBookmarksOpen(false)}
         onConfirm={() => {
           setClearBookmarksOpen(false)
@@ -1488,6 +1491,18 @@ export default function App() {
         }}
         confirmLabel="Clear all"
         destructive
+      />
+      <ConfirmDialog
+        open={signOutConfirmOpen}
+        title="Do you want to sign out?"
+        message="Your cloud clipboard items stay in the cloud. This device will show its local clipboard history after you sign out."
+        onClose={() => setSignOutConfirmOpen(false)}
+        onConfirm={() => {
+          setSignOutConfirmOpen(false)
+          signOut()
+        }}
+        confirmLabel="Sign out"
+        icon={LogOut}
       />
       {toast && (
         <Toast

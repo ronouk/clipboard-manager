@@ -28,7 +28,6 @@ export interface ClipboardContextType {
   copyItem: (text: string) => Promise<void>
   clearHistory: () => Promise<void>
   clearAllBookmarks: () => Promise<void>
-  syncNow: () => Promise<void>
   toggleBookmark: (id: string) => Promise<void>
   setTags: (id: string, tags: string[]) => Promise<void>
 }

@@ -17,6 +17,7 @@ import {
   query,
   orderBy,
   onSnapshot,
+  setDoc,
 } from 'firebase/firestore'
 
 // Firebase config — uses environment variables for portability (APK builds, CI, etc.).
@@ -77,56 +78,43 @@ export function onAuthStateChanged(
 }
 
 /**
- * Push local items to Firestore under users/{uid}/clipboardItems/{itemId}.
- * Uses a single batched write (one round trip) for speed.
+ * Create or overwrite a single item in Firestore under
+ * users/{uid}/clipboardItems/{itemId}.
+ * This is the only write path for cloud items: items are written one by one,
+ * with no batching or push of the full list.
  */
-export async function syncItemsToCloud(
-  items: any[],
-  uid: string,
-): Promise<void> {
-  if (!items.length) return
+export async function saveItemToCloud(uid: string, item: any): Promise<void> {
   const firestore = ensureDb()
-  const batch = writeBatch(firestore)
-  const colRef = collection(firestore, 'users', uid, 'clipboardItems')
-
-  for (const item of items) {
-    const docRef = doc(colRef, item.id)
-    batch.set(docRef, {
-      id: item.id,
-      text: item.text,
-      timestamp: item.timestamp,
-      source: 'synced',
-      syncedAt: Date.now(),
-      bookmarked: !!item.bookmarked,
-      tags: item.tags || [],
-    })
-  }
-
-  await batch.commit()
+  const docRef = doc(firestore, 'users', uid, 'clipboardItems', item.id)
+  await setDoc(docRef, {
+    id: item.id,
+    text: item.text,
+    timestamp: item.timestamp,
+    source: 'synced',
+    syncedAt: Date.now(),
+    bookmarked: !!item.bookmarked,
+    tags: item.tags || [],
+  })
 }
 
 /**
- * Pull items from Firestore under users/{uid}/clipboardItems/{itemId}.
- * Returns an array of ClipboardItem-shaped objects.
+ * Delete every item in the user's cloud clipboard collection.
+ * Batched in chunks to stay within Firestore's 500-write limit.
  */
-export async function pullItemsFromCloud(uid: string): Promise<any[]> {
+export async function clearItemsFromCloud(uid: string): Promise<void> {
   const firestore = ensureDb()
   const colRef = collection(firestore, 'users', uid, 'clipboardItems')
-  const q = query(colRef, orderBy('timestamp', 'desc'))
-  const snap = await getDocs(q)
+  const snap = await getDocs(colRef)
+  if (snap.empty) return
 
-  return snap.docs.map((docSnap) => {
-    const data = docSnap.data()
-    return {
-      id: data.id || docSnap.id,
-      text: data.text,
-      timestamp: data.timestamp,
-      source: data.source || 'synced',
-      syncedAt: data.syncedAt,
-      bookmarked: !!data.bookmarked,
-      tags: data.tags || [],
+  const docs = snap.docs
+  for (let start = 0; start < docs.length; start += 500) {
+    const batch = writeBatch(firestore)
+    for (const docSnap of docs.slice(start, start + 500)) {
+      batch.delete(docSnap.ref)
     }
-  })
+    await batch.commit()
+  }
 }
 
 /**
@@ -136,6 +124,7 @@ export async function pullItemsFromCloud(uid: string): Promise<any[]> {
 export function subscribeToCloud(
   uid: string,
   onChange: (items: any[]) => void,
+  onError?: (error: unknown) => void,
 ): () => void {
   const firestore = ensureDb()
   const colRef = collection(firestore, 'users', uid, 'clipboardItems')
@@ -158,6 +147,7 @@ export function subscribeToCloud(
   }, (error) => {
     // Log Firestore subscription errors (network issues, permissions, etc.)
     console.error('Firestore cloud subscription error:', error)
+    onError?.(error)
   })
 
   return unsubscribe
