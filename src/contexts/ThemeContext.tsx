@@ -26,8 +26,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
 
+  const root = document.documentElement
+  const metaThemeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+
+  const applyTheme = (resolved: 'light' | 'dark') => {
+    setResolvedTheme(resolved)
+    root.classList.remove('light', 'dark')
+    root.classList.add(resolved)
+    root.dataset.theme = resolved
+    if (metaThemeColor) {
+      metaThemeColor.content = resolved === 'dark' ? '#1D2024' : '#22c55e'
+    }
+  }
+
   useEffect(() => {
-    const root = document.documentElement
     let resolved: 'light' | 'dark' = 'light'
 
     if (theme === 'system') {
@@ -38,9 +50,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       resolved = theme
     }
 
-    setResolvedTheme(resolved)
-    root.classList.remove('light', 'dark')
-    root.classList.add(resolved)
+    applyTheme(resolved)
     try {
       localStorage.setItem('theme', theme)
     } catch {
@@ -53,9 +63,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const handleChange = () => {
       if (theme === 'system') {
         const resolved = mediaQuery.matches ? 'dark' : 'light'
-        setResolvedTheme(resolved)
-        document.documentElement.classList.remove('light', 'dark')
-        document.documentElement.classList.add(resolved)
+        applyTheme(resolved)
       }
     }
 

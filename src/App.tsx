@@ -37,13 +37,13 @@ type Page = 'home' | 'bookmarks' | 'about'
 
 // ========== Pen Icon (Font Awesome pen-to-square) ==========
 // Exact path data from https://fontawesome.com/icons/classic/solid/pen-to-square
-// Light mode: #22c55e, Dark mode: white
-function PenIcon({ className }: { className?: string }) {
+// Light mode: #22c55e, Dark mode: #111827 (text-on-accent)
+function PenIcon({ className, fill }: { className?: string; fill?: string }) {
   const { resolvedTheme } = useTheme()
   return (
     <svg viewBox="0 0 640 640" className={className} fill="none">
       <path
-        fill={resolvedTheme === 'dark' ? 'white' : '#22c55e'}
+        fill={fill || (resolvedTheme === 'dark' ? '#111827' : '#22c55e')}
         d="M535.6 85.7C513.7 63.8 478.3 63.8 456.4 85.7L432 110.1L529.9 208L554.3 183.6C576.2 161.7 576.2 126.3 554.3 104.4L535.6 85.7zM236.4 305.7C230.3 311.8 225.6 319.3 222.9 327.6L193.3 416.4C190.4 425 192.7 434.5 199.1 441C205.5 447.5 215 449.7 223.7 446.8L312.5 417.2C320.7 414.5 328.2 409.8 334.4 403.7L496 241.9L398.1 144L236.4 305.7zM160 128C107 128 64 171 64 224L64 480C64 533 107 576 160 576L416 576C469 576 512 533 512 480L512 384C512 366.3 497.7 352 480 352C462.3 352 448 366.3 448 384L448 480C448 497.7 433.7 512 416 512L160 512C142.3 512 128 497.7 128 480L128 224C128 206.3 142.3 192 160 192L256 192C273.7 192 288 177.7 288 160C288 142.3 273.7 128 256 128L160 128z"
       />
     </svg>
@@ -506,7 +506,7 @@ function AboutPage({
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
       <div className="text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-[var(--color-accent)] bg-white dark:border-white dark:bg-[var(--color-accent)] text-[var(--color-accent)] dark:text-white mb-4 shrink-0 transition-colors duration-200">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-[var(--color-accent)] bg-white dark:border-[var(--color-accent)] dark:bg-[var(--color-accent)] text-[var(--color-accent)] dark:text-[var(--color-text-inverse)] mb-4 shrink-0 transition-colors duration-200">
           <PenIcon className="w-8 h-8" />
         </div>
         <h2 className="text-2xl font-bold text-text-primary mb-2">About Clipboard Manager</h2>
@@ -1002,7 +1002,7 @@ export default function App() {
           <div className="flex items-center justify-between py-[15px] min-h-[64px]">
             <div className="flex items-center gap-3">
               <div
-                className="flex items-center gap-2 rounded-lg p-2 min-h-[48px] transition-colors hover:bg-[var(--color-accent)] hover:text-white"
+                className="flex items-center gap-2 rounded-lg p-2 min-h-[48px] transition-colors hover:bg-[var(--color-accent)] hover:text-[var(--color-text-inverse)]"
                 onClick={goHome}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -1014,10 +1014,10 @@ export default function App() {
                 tabIndex={0}
                 aria-label="Go home"
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-10 lg:h-10 rounded-lg bg-white border-[var(--color-accent)] dark:bg-[var(--color-accent)] dark:border-white flex items-center justify-center transition-colors">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-10 lg:h-10 rounded-lg bg-white border-[var(--color-accent)] dark:bg-[var(--color-accent)] dark:border-[var(--color-accent)] flex items-center justify-center transition-colors">
                   <PenIcon className="w-5 h-5 sm:w-6 sm:h-6 md:w-6 md:h-6" />
                 </div>
-                <h1 className="text-base sm:text-lg md:text-xl lg:text-xl font-bold text-text-primary tracking-tight hover:text-white transition-colors">
+                <h1 className="text-base sm:text-lg md:text-xl lg:text-xl font-bold text-text-primary tracking-tight transition-colors">
                   Clipboard Manager
                 </h1>
               </div>
@@ -1031,7 +1031,14 @@ export default function App() {
                   className="btn-secondary min-h-[38px]"
                   title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 >
-                  {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                  <span className="relative flex items-center justify-center w-4 h-4">
+                    <Moon
+                      className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${resolvedTheme === 'light' ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                    <Sun
+                      className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${resolvedTheme === 'dark' ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                  </span>
                 </button>
               </Tooltip>
 
@@ -1043,7 +1050,7 @@ export default function App() {
                   }}
                   aria-label="Bookmarks"
                   aria-pressed={aboutOpen === 'bookmarks'}
-                  className={`btn-secondary min-h-[38px] ${aboutOpen === 'bookmarks' ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]' : ''}`}
+                  className={`btn-secondary min-h-[38px] ${aboutOpen === 'bookmarks' ? 'bg-[var(--color-accent)] text-[var(--color-text-inverse)] border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]' : ''}`}
                 >
                   <Bookmark className="w-4 h-4" />
                   <span className="ml-2 hidden sm:inline">Bookmarks</span>
@@ -1065,7 +1072,7 @@ export default function App() {
                     </Tooltip>
                   ) : (
                     <Tooltip label={user.displayName || 'User'}>
-                      <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-white text-xs font-semibold">
+                      <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-[var(--color-text-inverse)] text-xs font-semibold">
                         {(user.displayName?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
                       </div>
                     </Tooltip>
@@ -1087,8 +1094,8 @@ export default function App() {
                     title="Sign in with Google"
                     className="btn-secondary gap-2 min-h-[38px]"
                   >
-                    <span className="w-5 h-5 rounded-full bg-text-muted/10 flex items-center justify-center">
-                      <User className="w-5 h-5 text-black dark:text-white" />
+                    <span className="w-5 h-5 rounded-full bg-transparent flex items-center justify-center">
+                      <User className="w-5 h-5 text-[var(--color-text-primary)]" />
                     </span>
                     <span className="hidden sm:inline">Sign in</span>
                   </button>
@@ -1105,7 +1112,14 @@ export default function App() {
                   className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center"
                   title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 >
-                  {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                  <span className="relative flex items-center justify-center w-4 h-4">
+                    <Moon
+                      className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${resolvedTheme === 'light' ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                    <Sun
+                      className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${resolvedTheme === 'dark' ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                  </span>
                 </button>
               </Tooltip>
               <Tooltip label={aboutOpen === 'bookmarks' ? 'Go to home' : 'View bookmarks'}>
@@ -1116,7 +1130,7 @@ export default function App() {
                   }}
                   aria-label="Bookmarks"
                   aria-pressed={aboutOpen === 'bookmarks'}
-                  className={`btn-icon p-2 w-10 h-[38px] flex items-center justify-center ${aboutOpen === 'bookmarks' ? 'bg-[var(--color-accent)] text-white' : ''}`}
+                  className={`btn-icon p-2 w-10 h-[38px] flex items-center justify-center ${aboutOpen === 'bookmarks' ? 'bg-[var(--color-accent)] text-[var(--color-text-inverse)]' : ''}`}
                 >
                   <Bookmark className="w-4 h-4" />
                 </button>
@@ -1135,7 +1149,7 @@ export default function App() {
                     className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center"
                   >
                     <span className="w-5 h-5 rounded-full bg-text-muted/10 flex items-center justify-center">
-                      <User className="w-5 h-5 text-black dark:text-white" />
+                      <User className="w-5 h-5 text-[var(--color-text-inverse)]" />
                     </span>
                   </button>
                 </Tooltip>
@@ -1186,7 +1200,7 @@ export default function App() {
                 onClick={() => setFilterType(null)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   activeFilterType === null
-                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] shadow-[var(--shadow-sm)]'
+                    ? 'bg-[var(--color-accent)] text-[var(--color-text-inverse)] border-[var(--color-accent)] shadow-[var(--shadow-sm)]'
                     : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
                 }`}
               >
@@ -1196,7 +1210,7 @@ export default function App() {
                 onClick={() => setFilterType('text')}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   activeFilterType === 'text'
-                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                    ? 'bg-[var(--color-accent)] text-[var(--color-text-inverse)] border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
                     : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
                 }`}
               >
@@ -1206,7 +1220,7 @@ export default function App() {
                 onClick={() => setFilterType('url')}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   activeFilterType === 'url'
-                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                    ? 'bg-[var(--color-accent)] text-[var(--color-text-inverse)] border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
                     : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
                 }`}
               >
@@ -1273,11 +1287,8 @@ export default function App() {
             {filteredItems.length === 0 && (
               <div className="flex flex-col items-center justify-center text-center py-16">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-text-muted">
-                    <Copy className="w-5 h-5" />
-                  </div>
-                  <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-text-muted">
-                    <Pencil className="w-5 h-5" />
+                  <div className="w-16 h-16 rounded-lg bg-transparent flex items-center justify-center">
+                    <PenIcon className="w-10 h-10" fill={resolvedTheme === 'dark' ? 'white' : '#22c55e'} />
                   </div>
                 </div>
                 <h2 className="text-xl font-bold text-text-primary mb-2">
@@ -1359,7 +1370,7 @@ export default function App() {
               <div className="mt-8 flex justify-center">
                 <button
                   onClick={() => setClearBookmarksOpen(true)}
-                  className="btn-ghost text-text-muted hover:text-text-primary hover:bg-[var(--color-bg-hover)]"
+                  className="btn-secondary min-h-[38px] border-[var(--color-danger)] text-danger hover:bg-[var(--color-danger-light)] hover:text-[var(--color-danger-hover)]"
                 >
                   Clear all bookmarks
                 </button>

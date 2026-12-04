@@ -23,6 +23,8 @@
   --color-accent-hover: #16a34a;
   --color-accent-light: #dcfce7;
   --color-accent-focus: rgba(34, 197, 94, 0.15);
+  --color-badge-bg: rgba(16, 185, 129, 0.12);
+  --color-badge-text: #059669;
   --color-danger: #ef4444;
   --color-danger-hover: #f87171;
   --color-danger-light: #fecaca;
@@ -49,24 +51,32 @@
 }
 
 .dark {
-  --color-bg-primary: #0d0d0d;
-  --color-bg-surface: #1a1a1a;
-  --color-bg-elevated: #232323;
-  --color-bg-hover: #2a2a2a;
-  --color-bg-active: #333333;
-  --color-text-primary: #e5e5e5;
-  --color-text-secondary: #d4d4d4;
-  --color-text-muted: #a3a3a3;
-  --color-text-inverse: #0d0d0d;
-  --color-border: #166534;
-  --color-border-strong: #15803d;
-  --color-accent: #16a34a;
-  --color-accent-hover: #22c55e;
-  --color-accent-light: #14532d;
-  --color-accent-focus: rgba(22, 163, 74, 0.25);
+  --color-bg-primary: #1D2024;
+  --color-bg-surface: #252930;
+  --color-bg-elevated: #2E333C;
+  --color-bg-hover: #343A44;
+  --color-bg-active: #3B424E;
+  --color-text-primary: #F3F4F6;
+  --color-text-secondary: #D1D5DB;
+  --color-text-muted: #9CA3AF;
+  --color-text-inverse: #111827;
+  --color-border: #353B45;
+  --color-border-strong: #4B5563;
+  --color-accent: #34D399;
+  --color-accent-hover: #6EE7B7;
+  --color-accent-light: rgba(52, 211, 153, 0.15);
+  --color-badge-bg: rgba(52, 211, 153, 0.15);
+  --color-badge-text: #34D399;
+  --color-danger: #F87171;
+  --color-danger-hover: #FCA5A5;
+  --color-danger-light: rgba(248, 113, 113, 0.12);
+  --color-warning: #FBBF24;
+  --color-warning-light: rgba(245, 158, 11, 0.15);
+  --color-info: #60A5FA;
+  --color-info-light: rgba(59, 130, 246, 0.15);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-focus: 0 0 0 3px var(--color-accent-focus);
 }
 
@@ -137,7 +147,7 @@
   }
 
   .btn-primary {
-    @apply btn bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] active:bg-[var(--color-accent-hover)];
+    @apply btn bg-[var(--color-accent)] text-[var(--color-text-inverse)] hover:bg-[var(--color-accent-hover)] active:bg-[var(--color-accent-hover)];
   }
 
   .btn-secondary {
@@ -152,7 +162,7 @@
   }
 
   .btn-danger {
-    @apply btn bg-[var(--color-danger-light)] text-[var(--color-danger)] hover:bg-[var(--color-danger)] hover:text-white active:bg-[var(--color-danger-hover)];
+    @apply btn bg-[var(--color-danger-light)] text-[var(--color-danger)] hover:bg-[var(--color-danger)] hover:text-[var(--color-text-inverse)] active:bg-[var(--color-danger-hover)];
     @apply focus-visible:ring-[var(--color-danger)];
   }
 
@@ -242,7 +252,7 @@
 
   .tag {
     @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium
-           bg-[var(--color-accent-light)] text-[var(--color-accent)] rounded-full;
+           bg-[var(--color-badge-bg)] text-[var(--color-badge-text)] rounded-full;
   }
 
   .badge {
@@ -270,14 +280,14 @@
 
   .fab {
     @apply fixed bottom-20 right-6 z-[var(--z-fab)] w-14 h-14 rounded-full
-           bg-[var(--color-accent)] text-white flex items-center justify-center
+           bg-[var(--color-accent)] text-[var(--color-text-inverse)] flex items-center justify-center
            shadow-[var(--shadow-lg)] transition-transform duration-200;
     @apply hover:scale-105 hover:shadow-[0_12px_32px_rgba(34,197,94,0.4)] active:scale-95;
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2;
   }
 
   .tooltip {
-    @apply absolute right-0 mt-2 w-max max-w-xs px-2 py-1 rounded-md text-sm text-white bg-[var(--color-text-primary)] opacity-0 transition-opacity duration-150
+    @apply absolute right-0 mt-2 w-max max-w-xs px-2 py-1 rounded-md text-sm text-[var(--color-text-primary)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] opacity-0 transition-opacity duration-150
            pointer-events-none shadow-[var(--shadow-sm)];
   }
 
