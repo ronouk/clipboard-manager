@@ -788,7 +788,7 @@ export default function App() {
     syncError,
   } = useClipboard()
   const { user, signInWithGoogle, signOut } = useAuth()
-  const { theme, resolvedTheme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
 
   // Issue: preserve scroll position when items reorder (e.g., toggling bookmark/tag moves item to top)
   const scrollYRef = useRef(0)
@@ -1026,7 +1026,7 @@ export default function App() {
             <div className="flex items-center gap-2 hidden sm:flex">
               <Tooltip label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
                 <button
-                  onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                  onClick={() => setTheme(resolvedTheme === 'light' ? 'dark' : 'light')}
                   aria-label="Toggle theme"
                   className="btn-secondary min-h-[38px]"
                   title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -1100,7 +1100,7 @@ export default function App() {
             <div className="flex items-center gap-1 sm:hidden">
               <Tooltip label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
                 <button
-                  onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                  onClick={() => setTheme(resolvedTheme === 'light' ? 'dark' : 'light')}
                   aria-label="Toggle theme"
                   className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center"
                   title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
