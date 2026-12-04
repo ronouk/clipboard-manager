@@ -1148,8 +1148,8 @@ export default function App() {
                     title="Sign in with Google"
                     className="btn-icon p-2 w-10 h-[38px] flex items-center justify-center"
                   >
-                    <span className="w-5 h-5 rounded-full bg-text-muted/10 flex items-center justify-center">
-                      <User className="w-5 h-5 text-[var(--color-text-inverse)]" />
+                    <span className="w-5 h-5 rounded-full bg-transparent flex items-center justify-center">
+                      <User className="w-5 h-5 text-[var(--color-text-muted)]" />
                     </span>
                   </button>
                 </Tooltip>
