@@ -1,0 +1,32 @@
+- generic [ref=e3]:
+  - banner [ref=e10]:
+    - generic [ref=e12]:
+      - button "Go home" [ref=e14] [cursor=pointer]:
+        - heading "Clipboard Manager" [level=1] [ref=e18]
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - button "Toggle theme" [ref=e21] [cursor=pointer]
+          - generic: Switch to dark mode
+        - button "Bookmarks" [ref=e32] [cursor=pointer]
+        - button "Sign in with Google" [ref=e36] [cursor=pointer]
+  - generic [ref=e42]:
+    - searchbox "Search clipboard history…" [ref=e44]
+    - generic [ref=e45]:
+      - button "All" [ref=e46] [cursor=pointer]
+      - button "Text" [ref=e47] [cursor=pointer]
+      - button "URL" [ref=e48] [cursor=pointer]
+  - main [ref=e49]:
+    - generic [ref=e50]:
+      - heading "No clipboard history yet" [level=2] [ref=e55]
+      - paragraph [ref=e56]: Copied items will appear here automatically while the app is open.
+      - generic [ref=e57]:
+        - button "Add item manually" [ref=e58] [cursor=pointer]
+        - button "About" [ref=e62] [cursor=pointer]
+  - contentinfo [ref=e65]:
+    - generic [ref=e66]:
+      - generic [ref=e67]: Local-first storage • Sign in to enable cloud sync
+      - generic [ref=e72]:
+        - button "About" [ref=e73] [cursor=pointer]
+        - generic [ref=e75]: v1.0.0
+        - generic [ref=e77]: PWA ready
+  - button "Add clipboard item" [ref=e78] [cursor=pointer]

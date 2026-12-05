@@ -1396,7 +1396,7 @@ export default function App() {
           <div className="flex items-center gap-4 text-sm">
             <button
               onClick={() => setAboutOpen('about')}
-              className="text-text-muted hover:text-text-primary transition-colors"
+              className="py-2 px-3 text-text-muted hover:text-text-primary transition-colors min-h-[44px] min-w-[44px]"
             >
               About
             </button>
