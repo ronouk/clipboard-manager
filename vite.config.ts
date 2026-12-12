@@ -69,13 +69,16 @@ export default defineConfig({
   preview: {
     allowedHosts: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Split stable vendor code into long-lived chunks so an app update
+        // does not force re-download of the Firebase/React code.
+        manualChunks(id) {
+          if (id.includes('@firebase') || id.includes('node_modules/firebase')) return 'firebase'
+          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) return 'react'
+        },
+      },
+    },
+  },
 } as UserConfig)
-
-// Expose Firebase config for the browser, with environment variable fallback
-process.env.VITE_FIREBASE_API_KEY ||= 'AIzaSyAPYElqVQsJBWpsRUt84XZIpAV0LMbqp4U'
-process.env.VITE_FIREBASE_AUTH_DOMAIN ||= 'clipboard-manager-37af0.firebaseapp.com'
-process.env.VITE_FIREBASE_PROJECT_ID ||= 'clipboard-manager-37af0'
-process.env.VITE_FIREBASE_STORAGE_BUCKET ||= 'clipboard-manager-37af0.firebasestorage.app'
-process.env.VITE_FIREBASE_MESSAGING_SENDER_ID ||= '752115512771'
-process.env.VITE_FIREBASE_APP_ID ||= '1:752115512771:web:14ea07082c963163247976'
-process.env.VITE_FIREBASE_MEASUREMENT_ID ||= "G-9092Y3QJ93"

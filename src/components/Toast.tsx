@@ -20,10 +20,10 @@ export function Toast({
 
   return (
     <div role="alert" aria-live="polite">
-      <div>
-        <Icon aria-hidden="true" />
-        <span>{message}</span>
-        <button onClick={onClose} aria-label="Dismiss">
+      <div className={`toast ${type === 'success' ? 'toast-success' : 'toast-info'}`}>
+        <Icon aria-hidden="true" className="w-4 h-4 shrink-0" />
+        <span className="text-sm">{message}</span>
+        <button onClick={onClose} aria-label="Dismiss" className="btn-icon -mr-1 shrink-0">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="16"

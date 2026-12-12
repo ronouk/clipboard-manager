@@ -27,7 +27,6 @@ import {
 import { useClipboard } from './contexts/ClipboardContext'
 import { useAuth } from './contexts/AuthContext'
 import { useTheme } from './contexts/ThemeContext'
-import { TagDialog } from './components/TagDialog'
 import { Toast } from './components/Toast'
 import type { ClipboardItem } from './types'
 import { isSecureContext } from './services/clipboard-service'
@@ -523,7 +522,7 @@ function AboutPage({
           <div
             key={feature.title}
             style={{ aspectRatio: 1, minHeight: 0 }}
-            className={`feature-card card-hover p-3 sm:p-6 flex flex-col gap-3 group rounded-lg border border-[var(--color-border)] transition-colors duration-200 ${feature.hoverColor} overflow-hidden`}
+            className={`feature-card card-hover p-3 sm:p-6 flex flex-col gap-3 group rounded-lg border border-[var(--color-border)] ${feature.hoverColor} overflow-hidden`}
           >
             <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center transition-colors duration-200">
               <feature.icon className="w-6 h-6 text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors duration-200" />
@@ -654,7 +653,7 @@ function ClipboardItemCard({
       role="button"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className={`relative card-hover p-5 group transition-transform duration-200 hover:bg-accent-light hover:-translate-y-0.5 cursor-pointer ${showMenu ? 'z-[51]' : ''}`}
+      className={`relative card-hover animate-item-in p-5 group hover:bg-accent-light hover:-translate-y-0.5 cursor-pointer ${showMenu ? 'z-[51]' : ''}`}
       onClick={(e) => {
         if (showMenu) {
           setShowMenu(false)
@@ -786,7 +785,6 @@ export default function App() {
     clearHistory,
     clearAllBookmarks,
     toggleBookmark,
-    setTags,
     syncError,
   } = useClipboard()
   const { user, signInWithGoogle, signOut } = useAuth()
@@ -816,8 +814,6 @@ export default function App() {
   const [editingItemText, setEditingItemText] = useState('')
   const [editingItemTags, setEditingItemTags] = useState<string[]>([])
   const [toast, setToast] = useState<{ open: boolean; message: string; type: 'success' | 'info' } | null>(null)
-  const [tagDialogOpen, setTagDialogOpen] = useState(false)
-  const [tagDialogItemId, setTagDialogItemId] = useState('')
   const [clipboardConfirmationOpen, setClipboardConfirmationOpen] = useState(false)
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false)
@@ -1036,10 +1032,10 @@ export default function App() {
                 >
                   <span className="relative flex items-center justify-center w-4 h-4">
                     <Moon
-                      className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${resolvedTheme === 'light' ? 'opacity-100' : 'opacity-0'}`}
+                      className={`absolute inset-0 w-full h-full transition-all duration-300 ${resolvedTheme === 'light' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-[-90deg] scale-50'}`}
                     />
                     <Sun
-                      className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${resolvedTheme === 'dark' ? 'opacity-100' : 'opacity-0'}`}
+                      className={`absolute inset-0 w-full h-full transition-all duration-300 ${resolvedTheme === 'dark' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-[90deg] scale-50'}`}
                     />
                   </span>
                 </button>
@@ -1117,10 +1113,10 @@ export default function App() {
                 >
                   <span className="relative flex items-center justify-center w-4 h-4">
                     <Moon
-                      className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${resolvedTheme === 'light' ? 'opacity-100' : 'opacity-0'}`}
+                      className={`absolute inset-0 w-full h-full transition-all duration-300 ${resolvedTheme === 'light' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-[-90deg] scale-50'}`}
                     />
                     <Sun
-                      className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${resolvedTheme === 'dark' ? 'opacity-100' : 'opacity-0'}`}
+                      className={`absolute inset-0 w-full h-full transition-all duration-300 ${resolvedTheme === 'dark' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-[90deg] scale-50'}`}
                     />
                   </span>
                 </button>
@@ -1166,7 +1162,7 @@ export default function App() {
       {aboutOpen !== 'about' && (
         <div className="bg-[var(--color-bg-primary)] border-b border-[var(--color-border)] px-4 sm:px-6 lg:px-8 py-5">
           <div className="max-w-xl md:max-w-3xl mx-auto">
-            <div className="relative">
+            <div className="relative search-glow max-w-md md:max-w-none mx-auto">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <svg
                   fill="none"
@@ -1196,12 +1192,63 @@ export default function App() {
                   <span className="text-text-muted font-bold">×</span>
                 </button>
               )}
+              <span className="walker" aria-hidden="true">
+                <svg viewBox="0 0 32 32" strokeLinecap="round" strokeLinejoin="round">
+                  {/* back arm */}
+                  <g className="walker-arm-b">
+                    <path d="M18.6 12.8 L21.2 17.8" stroke="#27604a" strokeWidth="3" fill="none" />
+                    <circle cx="21.4" cy="18.4" r="1.25" fill="#eebd93" />
+                  </g>
+                  {/* legs: one shared hip x (side view: hip separation is
+                      depth, not along the travel axis), drawn vertical at
+                      rest so both legs land identically under the symmetric
+                      hip swing; hip group swings, knee group bends the shin */}
+                  <g className="walker-leg-b">
+                    <path d="M15.9 18.6 L15.9 23.6" stroke="#4a3525" strokeWidth="3" fill="none" />
+                    <g className="walker-knee-b">
+                      <path d="M15.9 23.6 L15.9 28.3 L14.9 28.3" stroke="#4a3525" strokeWidth="3" fill="none" />
+                    </g>
+                  </g>
+                  <g className="walker-leg-a">
+                    <path d="M15.9 18.6 L15.9 23.6" stroke="#4a3525" strokeWidth="3" fill="none" />
+                    <g className="walker-knee-a">
+                      <path d="M15.9 23.6 L15.9 28.3 L14.9 28.3" stroke="#4a3525" strokeWidth="3" fill="none" />
+                    </g>
+                  </g>
+                  {/* coat */}
+                  <path d="M12.2 10.6 L19.2 10.6 L19.8 19 L11.8 19 Z" fill="#27604a" />
+                  <path d="M13.4 10.6 L15.7 13 L18 10.6 L16.8 10.6 L15.7 11.8 L14.6 10.6 Z" fill="#173e2f" />
+                  <rect x="12" y="15.4" width="7.5" height="1.5" fill="#1b4636" />
+                  <circle cx="15.8" cy="12.9" r="0.55" fill="#d8c690" />
+                  <circle cx="15.8" cy="14.7" r="0.55" fill="#d8c690" />
+                  {/* scarf */}
+                  <path d="M12.9 9.6 h5.6 l-.7 2.1 h-4.2 Z" fill="#c23b2e" />
+                  <path d="M17.9 11.2 L19.6 14.8 L17.6 15.2 L16.9 12 Z" fill="#a93226" />
+                  {/* head, hat and magnifier arm sweep while scanning */}
+                  <g className="walker-look">
+                    <circle cx="15.5" cy="7" r="3.3" fill="#eebd93" />
+                    <path d="M11.7 5.4 a3.8 3.8 0 0 1 7.6 0 Z" fill="#8a5a34" />
+                    <ellipse cx="11.3" cy="5.6" rx="2.5" ry="1.05" fill="#75502c" />
+                    <ellipse cx="19.7" cy="5.6" rx="2.3" ry="1.05" fill="#75502c" />
+                    <path d="M18.9 5.8 L18.9 8.6 L17.1 8.6 L17.1 5.9 Z" fill="#8a5a34" />
+                    <circle cx="13.9" cy="6.9" r="0.5" fill="#263238" />
+                    <path d="M12.6 8.9 q1.4 -0.7 2.8 0 q-1.4 0.8 -2.8 0 Z" fill="#6b4423" />
+                    <path d="M13.8 12.8 L9.2 18.4" stroke="#27604a" strokeWidth="3.2" fill="none" />
+                    {/* handle runs from behind the hand to the rim, hand grips over it */}
+                    <path d="M9.4 19.1 L6.5 16.6" stroke="#7a4a21" strokeWidth="2.8" fill="none" />
+                    <circle cx="8.7" cy="18.5" r="1.35" fill="#eebd93" />
+                    <circle cx="4.2" cy="14.8" r="3.1" fill="rgba(165, 215, 255, 0.35)" style={{ stroke: 'var(--color-accent)' }} strokeWidth="2.2" />
+                    <path d="M2.7 14.6 A2.1 2.1 0 0 1 4.2 12.7" stroke="rgba(255, 255, 255, 0.9)" strokeWidth="1.3" fill="none" />
+                    <circle cx="5.3" cy="13.5" r="0.45" fill="rgba(255, 255, 255, 0.9)" />
+                  </g>
+                </svg>
+              </span>
             </div>
 
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               <button
                 onClick={() => setFilterType(null)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`btn-sheen px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   activeFilterType === null
                     ? 'bg-[var(--color-accent)] text-[var(--color-text-inverse)] border-[var(--color-accent)] shadow-[var(--shadow-sm)]'
                     : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
@@ -1211,7 +1258,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setFilterType('text')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`btn-sheen px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   activeFilterType === 'text'
                     ? 'bg-[var(--color-accent)] text-[var(--color-text-inverse)] border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
                     : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
@@ -1221,7 +1268,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setFilterType('url')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`btn-sheen px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   activeFilterType === 'url'
                     ? 'bg-[var(--color-accent)] text-[var(--color-text-inverse)] border-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
                     : 'bg-[var(--color-bg-surface)] text-text-primary border border-[var(--color-border)] hover:bg-[var(--color-bg-hover)]'
@@ -1435,19 +1482,6 @@ export default function App() {
           setEditingItemTags([])
         }}
         onSave={handleEditSave}
-      />
-      <TagDialog
-        open={tagDialogOpen}
-        currentTags={items.find((i) => i.id === tagDialogItemId)?.tags ?? []}
-        onClose={() => {
-          setTagDialogOpen(false)
-          setTagDialogItemId('')
-        }}
-        onSave={(tags) => {
-          setTags(tagDialogItemId, tags)
-          setTagDialogOpen(false)
-          setTagDialogItemId('')
-        }}
       />
       <ClipboardConfirmDialog
         open={clipboardConfirmationOpen}

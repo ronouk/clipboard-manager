@@ -13,3 +13,9 @@ openssl.cnf
 android/
 # Release APK artifacts - never commit
 releases/
+# Browser-test scratch output - never commit
+.playwright-cli/
+.playwright-mcp/
+# Verification screenshots/snapshots at repo root (public/ icons stay tracked)
+/*.png
+/desktop-snapshot.yml

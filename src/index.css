@@ -1,7 +1,5 @@
 @charset "UTF-8";
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -36,6 +34,13 @@
   --shadow-md: 0 4px 12px rgba(34, 197, 94, 0.1);
   --shadow-lg: 0 8px 24px rgba(34, 197, 94, 0.12);
   --shadow-focus: 0 0 0 3px var(--color-accent-focus);
+  --shadow-glow: 0 4px 16px var(--glow-strong);
+  --shadow-glow-lg: 0 8px 32px var(--glow-stronger);
+  --shadow-danger-glow: 0 4px 16px rgba(239, 68, 68, 0.35);
+  --glow-strong: rgba(34, 197, 94, 0.30);
+  --glow-stronger: rgba(34, 197, 94, 0.45);
+  --glow-bg: rgba(34, 197, 94, 0.10);
+  --glow-bg-2: rgba(45, 212, 191, 0.07);
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -78,6 +83,21 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-focus: 0 0 0 3px var(--color-accent-focus);
+  --shadow-glow: 0 4px 16px var(--glow-strong);
+  --shadow-glow-lg: 0 8px 32px var(--glow-stronger);
+  --shadow-danger-glow: 0 4px 16px rgba(248, 113, 113, 0.40);
+  --glow-strong: rgba(52, 211, 153, 0.38);
+  --glow-stronger: rgba(52, 211, 153, 0.55);
+  --glow-bg: rgba(52, 211, 153, 0.14);
+  --glow-bg-2: rgba(45, 212, 191, 0.09);
+}
+
+/* Registered custom property so the search ring gradient can rotate.
+   Browsers without @property support keep a static ring instead. */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 
 /* ========== Base Styles ========== */
@@ -95,6 +115,11 @@
   body {
     font-family: 'Poppins', system-ui, sans-serif;
     background-color: var(--color-bg-primary);
+    /* Soft accent glow pooling at the top of the page. Sits behind content,
+       no extra markup or stacking contexts needed. */
+    background-image:
+      radial-gradient(720px 340px at 12% -90px, var(--glow-bg), transparent 70%),
+      radial-gradient(720px 340px at 88% -90px, var(--glow-bg-2), transparent 70%);
     color: var(--color-text-primary);
     line-height: 1.6;
     min-height: 100vh;
@@ -141,6 +166,10 @@
     box-shadow: var(--shadow-focus);
     border-radius: var(--radius-sm);
   }
+
+  header {
+    box-shadow: 0 10px 28px -14px var(--glow-stronger);
+  }
 }
 
 /* ========== Components ========== */
@@ -176,6 +205,151 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-accent)];
   }
 
+  /* Button motion + glow. Variant classes copy .btn via @apply, so they are
+     listed explicitly — a bare .btn rule would miss elements that only carry
+     a variant class. */
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+      background-color var(--transition-fast), color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .btn:active,
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-ghost:active,
+  .btn-danger:active,
+  .btn-icon:active {
+    transform: scale(0.97);
+  }
+
+  /* Glossy finish: a translucent top-light gradient over the accent color.
+     The accent still tints through it, so the hover color change shows. */
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.08) 48%,
+      rgba(0, 0, 0, 0.10) 100%
+    );
+    box-shadow: var(--shadow-glow);
+  }
+
+  .btn-primary:hover {
+    box-shadow: var(--shadow-glow-lg);
+    transform: translateY(-1px);
+  }
+
+  /* Skewed light band that sweeps across on hover/focus. Painted over the
+     label on purpose — that is what makes the surface read as glossy. */
+  .btn-primary::after,
+  .fab::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -70%;
+    width: 45%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+  }
+
+  .btn-primary:hover::after,
+  .btn-primary:focus-visible::after,
+  .fab:hover::after {
+    left: 115%;
+  }
+
+  /* Same sweep for the remaining buttons: secondary/ghost/danger/icon
+     buttons, dropdown menu items, and plain chip buttons carrying
+     .btn-sheen. These sit on light surfaces, so the band is tinted accent
+     instead of white — a white band would vanish on them. */
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger,
+  .btn-icon,
+  .menu-item,
+  .menu-item-danger,
+  .btn-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-secondary::after,
+  .btn-ghost::after,
+  .btn-danger::after,
+  .btn-icon::after,
+  .menu-item::after,
+  .menu-item-danger::after,
+  .btn-sheen::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -70%;
+    width: 45%;
+    background: linear-gradient(
+      105deg,
+      transparent,
+      color-mix(in srgb, var(--color-accent) 26%, transparent),
+      transparent
+    );
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+  }
+
+  .btn-secondary:hover::after,
+  .btn-secondary:focus-visible::after,
+  .btn-ghost:hover::after,
+  .btn-ghost:focus-visible::after,
+  .btn-danger:hover::after,
+  .btn-danger:focus-visible::after,
+  .btn-icon:hover::after,
+  .btn-icon:focus-visible::after,
+  .menu-item:hover::after,
+  .menu-item:focus-visible::after,
+  .menu-item-danger:hover::after,
+  .menu-item-danger:focus-visible::after,
+  .btn-sheen:hover::after,
+  .btn-sheen:focus-visible::after {
+    left: 115%;
+  }
+
+  /* Chips flip between the accent (active) and light (inactive)
+     backgrounds, so their band carries both a white and an accent stop. */
+  .btn-sheen::after {
+    background: linear-gradient(
+      105deg,
+      transparent,
+      rgba(255, 255, 255, 0.5) 45%,
+      color-mix(in srgb, var(--color-accent) 35%, transparent) 60%,
+      transparent
+    );
+  }
+
+  .btn-secondary:hover,
+  .btn-ghost:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-danger:hover {
+    box-shadow: var(--shadow-danger-glow);
+  }
+
+  .btn-icon {
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+      background-color var(--transition-fast), color var(--transition-fast);
+  }
+
   .input {
     @apply w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)]
            text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)]
@@ -184,6 +358,782 @@
            focus:border-transparent;
   }
 
+  .input:focus {
+    box-shadow: var(--shadow-focus), var(--shadow-glow);
+  }
+
+  /* The wrapper's 1.5px padding strip IS the search border: solid border
+     color at rest, corners concentric. --search-radius is the outer
+     radius; the input's bg radius is outer minus strip width so the strip
+     is even at the corners, and the conic layer inherits the wrapper
+     radius. The input's own border is switched off — one frame total,
+     never a second offset frame. */
+  .search-glow {
+    --search-radius: 0.75rem;
+    border-radius: var(--search-radius);
+    padding: 1.5px;
+    background: var(--color-border);
+    transition: background-color var(--transition-fast);
+    --walk-dist: min(240px, 40vw);
+    --step-amp: 43deg;
+  }
+
+  .search-glow:hover {
+    background: var(--color-border-strong);
+  }
+
+  .search-glow .input {
+    border-color: transparent;
+    border-radius: calc(var(--search-radius) - 1.5px);
+  }
+
+  .search-glow .input:hover {
+    border-color: transparent;
+  }
+
+  .search-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--angle, 0deg),
+      transparent 0deg,
+      var(--color-accent) 50deg,
+      transparent 110deg,
+      transparent 180deg,
+      var(--glow-stronger) 240deg,
+      transparent 300deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+    animation: search-spin 3.2s linear infinite;
+    pointer-events: none;
+  }
+
+  .search-glow:hover::before,
+  .search-glow:focus-within::before {
+    opacity: 1;
+  }
+
+  @keyframes search-spin {
+    to { --angle: 360deg; }
+  }
+
+  /* Detective pacing inside the search box while it is focused. One 16s
+     loop: stroll left (0-40%), stop and scan with the magnifier (40-50%),
+     turn, stroll back (50-90%), stop and scan again (90-100%). Two-piece
+     legs (hip swing + knee bend only during the swing-through) and a body
+     bob synced to foot plants replace the single-piece leg swing, whose
+     step length was far shorter than his ground speed, so his feet slid.
+     Hidden until focus. */
+  .walker {
+    position: absolute;
+    right: 38px;
+    top: 50%;
+    margin-top: -13px;
+    width: 26px;
+    height: 26px;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+    animation: walker-walk 16s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .search-glow:focus-within .walker {
+    opacity: 1;
+  }
+
+  .walker svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .walker-look {
+    transform-box: fill-box;
+    transform-origin: 68% 37%;
+    animation: walker-look 16s ease-in-out infinite;
+  }
+
+  /* Joints are addressed in viewBox units so hip/knee pivots stay exact
+     regardless of each path's bounding box. */
+  .walker-leg-a,
+  .walker-leg-b,
+  .walker-knee-a,
+  .walker-knee-b,
+  .walker-arm-b {
+    transform-box: view-box;
+  }
+
+  .walker-leg-a { transform-origin: 15.9px 18.6px; animation: walker-leg-a 16s ease-in-out infinite; }
+  .walker-leg-b { transform-origin: 15.9px 18.6px; animation: walker-leg-b 16s ease-in-out infinite; }
+  .walker-knee-a { transform-origin: 15.9px 23.6px; animation: walker-knee-a 16s ease-in-out infinite; }
+  .walker-knee-b { transform-origin: 15.9px 23.6px; animation: walker-knee-b 16s ease-in-out infinite; }
+  .walker-arm-b { transform-origin: 18.8px 12.6px; animation: walker-arm-b 16s ease-in-out infinite; }
+
+  /* Travels begin and end at the passing pose (feet together), so he
+     stops cleanly — only the lifted knee lowers during the scan. Plant-to-
+     toe-off runs linear so stance speed matches the constant ground speed
+     and feet grip instead of surging. Swing uses a fast-start easing and
+     the knee bend peaks at 42% of swing: measured from foot tracking, the
+     old symmetric ease peaked the bend at passing, which froze the
+     trailing foot's offset behind the hip for ~120ms after toe-off while
+     the body advanced (thigh forward cancelled shin folding back), so he
+     read as gliding mid-stride. Folding early lifts the toe sooner and
+     knee extension then adds to the thigh swing through passing. Body X
+     steps are exact 0.025 fractions; 2-decimal rounding alternated 4px/6px
+     advances and made the planted foot slip in alternation. The turn flip
+     is compressed into the last 0.08s so he does not vanish mid-turn. Rest
+     legs are drawn vertical so both legs land identically under the
+     symmetric swing, and the bob drops 0.9px at the extremes, 0.1px at
+     passing, to keep the planted foot on one ground line. Both legs
+     share one hip x: in side view the hip separation is depth, and
+     offsetting it along the travel axis made alternate steps unequal.
+     At each end he flips right after settling and scans facing back
+     into the box; the knee lift into the next crossing happens only
+     after the flip. At --step-amp 43deg and a 240px walk, stance travel
+     (~11.2px) nearly matches body advance per stance (12px). */
+  @keyframes walker-walk {
+    0% { transform: translate(0, 0.1px) scaleX(1); }
+    1% { transform: translate(calc(var(--walk-dist) * -0.025), 0.9px) scaleX(1); }
+    2% { transform: translate(calc(var(--walk-dist) * -0.05), 0.1px) scaleX(1); }
+    3% { transform: translate(calc(var(--walk-dist) * -0.075), 0.9px) scaleX(1); }
+    4% { transform: translate(calc(var(--walk-dist) * -0.1), 0.1px) scaleX(1); }
+    5% { transform: translate(calc(var(--walk-dist) * -0.125), 0.9px) scaleX(1); }
+    6% { transform: translate(calc(var(--walk-dist) * -0.15), 0.1px) scaleX(1); }
+    7% { transform: translate(calc(var(--walk-dist) * -0.175), 0.9px) scaleX(1); }
+    8% { transform: translate(calc(var(--walk-dist) * -0.2), 0.1px) scaleX(1); }
+    9% { transform: translate(calc(var(--walk-dist) * -0.225), 0.9px) scaleX(1); }
+    10% { transform: translate(calc(var(--walk-dist) * -0.25), 0.1px) scaleX(1); }
+    11% { transform: translate(calc(var(--walk-dist) * -0.275), 0.9px) scaleX(1); }
+    12% { transform: translate(calc(var(--walk-dist) * -0.3), 0.1px) scaleX(1); }
+    13% { transform: translate(calc(var(--walk-dist) * -0.325), 0.9px) scaleX(1); }
+    14% { transform: translate(calc(var(--walk-dist) * -0.35), 0.1px) scaleX(1); }
+    15% { transform: translate(calc(var(--walk-dist) * -0.375), 0.9px) scaleX(1); }
+    16% { transform: translate(calc(var(--walk-dist) * -0.4), 0.1px) scaleX(1); }
+    17% { transform: translate(calc(var(--walk-dist) * -0.425), 0.9px) scaleX(1); }
+    18% { transform: translate(calc(var(--walk-dist) * -0.45), 0.1px) scaleX(1); }
+    19% { transform: translate(calc(var(--walk-dist) * -0.475), 0.9px) scaleX(1); }
+    20% { transform: translate(calc(var(--walk-dist) * -0.5), 0.1px) scaleX(1); }
+    21% { transform: translate(calc(var(--walk-dist) * -0.525), 0.9px) scaleX(1); }
+    22% { transform: translate(calc(var(--walk-dist) * -0.55), 0.1px) scaleX(1); }
+    23% { transform: translate(calc(var(--walk-dist) * -0.575), 0.9px) scaleX(1); }
+    24% { transform: translate(calc(var(--walk-dist) * -0.6), 0.1px) scaleX(1); }
+    25% { transform: translate(calc(var(--walk-dist) * -0.625), 0.9px) scaleX(1); }
+    26% { transform: translate(calc(var(--walk-dist) * -0.65), 0.1px) scaleX(1); }
+    27% { transform: translate(calc(var(--walk-dist) * -0.675), 0.9px) scaleX(1); }
+    28% { transform: translate(calc(var(--walk-dist) * -0.7), 0.1px) scaleX(1); }
+    29% { transform: translate(calc(var(--walk-dist) * -0.725), 0.9px) scaleX(1); }
+    30% { transform: translate(calc(var(--walk-dist) * -0.75), 0.1px) scaleX(1); }
+    31% { transform: translate(calc(var(--walk-dist) * -0.775), 0.9px) scaleX(1); }
+    32% { transform: translate(calc(var(--walk-dist) * -0.8), 0.1px) scaleX(1); }
+    33% { transform: translate(calc(var(--walk-dist) * -0.825), 0.9px) scaleX(1); }
+    34% { transform: translate(calc(var(--walk-dist) * -0.85), 0.1px) scaleX(1); }
+    35% { transform: translate(calc(var(--walk-dist) * -0.875), 0.9px) scaleX(1); }
+    36% { transform: translate(calc(var(--walk-dist) * -0.9), 0.1px) scaleX(1); }
+    37% { transform: translate(calc(var(--walk-dist) * -0.925), 0.9px) scaleX(1); }
+    38% { transform: translate(calc(var(--walk-dist) * -0.95), 0.1px) scaleX(1); }
+    39% { transform: translate(calc(var(--walk-dist) * -0.975), 0.9px) scaleX(1); }
+    40% { transform: translate(calc(var(--walk-dist) * -1), 0.1px) scaleX(1); }
+    42% { transform: translate(calc(var(--walk-dist) * -1), 0) scaleX(1); }
+    43.5% { transform: translate(calc(var(--walk-dist) * -1), 0) scaleX(1); }
+    44% { transform: translate(calc(var(--walk-dist) * -1), 0) scaleX(-1); }
+    48% { transform: translate(calc(var(--walk-dist) * -1), 0) scaleX(-1); }
+    49.5% { transform: translate(calc(var(--walk-dist) * -1), 0.1px) scaleX(-1); }
+    50% { transform: translate(calc(var(--walk-dist) * -1), 0.1px) scaleX(-1); }
+    51% { transform: translate(calc(var(--walk-dist) * -0.975), 0.9px) scaleX(-1); }
+    52% { transform: translate(calc(var(--walk-dist) * -0.95), 0.1px) scaleX(-1); }
+    53% { transform: translate(calc(var(--walk-dist) * -0.925), 0.9px) scaleX(-1); }
+    54% { transform: translate(calc(var(--walk-dist) * -0.9), 0.1px) scaleX(-1); }
+    55% { transform: translate(calc(var(--walk-dist) * -0.875), 0.9px) scaleX(-1); }
+    56% { transform: translate(calc(var(--walk-dist) * -0.85), 0.1px) scaleX(-1); }
+    57% { transform: translate(calc(var(--walk-dist) * -0.825), 0.9px) scaleX(-1); }
+    58% { transform: translate(calc(var(--walk-dist) * -0.8), 0.1px) scaleX(-1); }
+    59% { transform: translate(calc(var(--walk-dist) * -0.775), 0.9px) scaleX(-1); }
+    60% { transform: translate(calc(var(--walk-dist) * -0.75), 0.1px) scaleX(-1); }
+    61% { transform: translate(calc(var(--walk-dist) * -0.725), 0.9px) scaleX(-1); }
+    62% { transform: translate(calc(var(--walk-dist) * -0.7), 0.1px) scaleX(-1); }
+    63% { transform: translate(calc(var(--walk-dist) * -0.675), 0.9px) scaleX(-1); }
+    64% { transform: translate(calc(var(--walk-dist) * -0.65), 0.1px) scaleX(-1); }
+    65% { transform: translate(calc(var(--walk-dist) * -0.625), 0.9px) scaleX(-1); }
+    66% { transform: translate(calc(var(--walk-dist) * -0.6), 0.1px) scaleX(-1); }
+    67% { transform: translate(calc(var(--walk-dist) * -0.575), 0.9px) scaleX(-1); }
+    68% { transform: translate(calc(var(--walk-dist) * -0.55), 0.1px) scaleX(-1); }
+    69% { transform: translate(calc(var(--walk-dist) * -0.525), 0.9px) scaleX(-1); }
+    70% { transform: translate(calc(var(--walk-dist) * -0.5), 0.1px) scaleX(-1); }
+    71% { transform: translate(calc(var(--walk-dist) * -0.475), 0.9px) scaleX(-1); }
+    72% { transform: translate(calc(var(--walk-dist) * -0.45), 0.1px) scaleX(-1); }
+    73% { transform: translate(calc(var(--walk-dist) * -0.425), 0.9px) scaleX(-1); }
+    74% { transform: translate(calc(var(--walk-dist) * -0.4), 0.1px) scaleX(-1); }
+    75% { transform: translate(calc(var(--walk-dist) * -0.375), 0.9px) scaleX(-1); }
+    76% { transform: translate(calc(var(--walk-dist) * -0.35), 0.1px) scaleX(-1); }
+    77% { transform: translate(calc(var(--walk-dist) * -0.325), 0.9px) scaleX(-1); }
+    78% { transform: translate(calc(var(--walk-dist) * -0.3), 0.1px) scaleX(-1); }
+    79% { transform: translate(calc(var(--walk-dist) * -0.275), 0.9px) scaleX(-1); }
+    80% { transform: translate(calc(var(--walk-dist) * -0.25), 0.1px) scaleX(-1); }
+    81% { transform: translate(calc(var(--walk-dist) * -0.225), 0.9px) scaleX(-1); }
+    82% { transform: translate(calc(var(--walk-dist) * -0.2), 0.1px) scaleX(-1); }
+    83% { transform: translate(calc(var(--walk-dist) * -0.175), 0.9px) scaleX(-1); }
+    84% { transform: translate(calc(var(--walk-dist) * -0.15), 0.1px) scaleX(-1); }
+    85% { transform: translate(calc(var(--walk-dist) * -0.125), 0.9px) scaleX(-1); }
+    86% { transform: translate(calc(var(--walk-dist) * -0.1), 0.1px) scaleX(-1); }
+    87% { transform: translate(calc(var(--walk-dist) * -0.075), 0.9px) scaleX(-1); }
+    88% { transform: translate(calc(var(--walk-dist) * -0.05), 0.1px) scaleX(-1); }
+    89% { transform: translate(calc(var(--walk-dist) * -0.025), 0.9px) scaleX(-1); }
+    90% { transform: translate(0, 0.1px) scaleX(-1); }
+    92% { transform: translate(0, 0) scaleX(-1); }
+    93.5% { transform: translate(0, 0) scaleX(-1); }
+    94% { transform: translate(0, 0) scaleX(1); }
+    98% { transform: translate(0, 0) scaleX(1); }
+    99.5% { transform: translate(0, 0.1px) scaleX(1); }
+    100% { transform: translate(0, 0.1px) scaleX(1); }
+  }
+
+  @keyframes walker-look {
+    0% { transform: rotate(0deg); }
+    40% { transform: rotate(0deg); }
+    44% { transform: rotate(0deg); }
+    45% { transform: rotate(-8deg); }
+    46% { transform: rotate(7deg); }
+    47% { transform: rotate(-5deg); }
+    48% { transform: rotate(0deg); }
+    50% { transform: rotate(0deg); }
+    90% { transform: rotate(0deg); }
+    94% { transform: rotate(0deg); }
+    95% { transform: rotate(7deg); }
+    96% { transform: rotate(-6deg); }
+    97% { transform: rotate(5deg); }
+    98% { transform: rotate(0deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes walker-leg-a {
+    0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    1% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    3% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    5% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    7% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    9% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    11% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    13% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    15% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    17% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    19% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    21% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    23% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    25% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    27% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    29% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    31% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    33% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    35% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    37% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    39% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    40% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    44% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    48% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    51% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    53% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    55% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    57% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    59% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    61% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    63% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    65% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    67% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    69% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    71% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    73% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    75% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    77% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    79% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    81% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    83% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    85% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    87% { transform: rotate(var(--step-amp)); animation-timing-function: linear; }
+    89% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    90% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    94% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    98% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+  }
+
+  @keyframes walker-leg-b {
+    0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    1% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    3% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    5% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    7% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    9% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    11% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    13% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    15% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    17% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    19% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    21% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    23% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    25% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    27% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    29% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    31% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    33% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    35% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    37% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    39% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    40% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    44% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    48% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    51% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    53% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    55% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    57% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    59% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    61% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    63% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    65% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    67% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    69% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    71% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    73% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    75% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    77% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    79% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    81% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    83% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    85% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    87% { transform: rotate(calc(var(--step-amp) * -1)); animation-timing-function: linear; }
+    89% { transform: rotate(var(--step-amp)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    90% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    94% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    98% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+  }
+
+  @keyframes walker-knee-a {
+    0% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    0.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    1% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    1.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    2% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    2.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    3% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    3.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    4% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    4.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    5% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    5.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    6% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    6.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    7% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    7.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    8% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    8.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    9% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    9.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    10% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    10.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    11% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    11.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    12% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    12.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    13% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    13.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    14% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    14.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    15% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    15.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    16% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    16.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    17% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    17.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    18% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    18.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    19% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    19.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    20% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    20.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    21% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    21.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    22% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    22.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    23% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    23.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    24% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    24.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    25% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    25.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    26% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    26.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    27% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    27.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    28% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    28.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    29% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    29.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    30% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    30.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    31% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    31.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    32% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    32.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    33% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    33.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    34% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    34.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    35% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    35.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    36% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    36.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    37% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    37.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    38% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    38.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    39% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    39.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    40% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: ease-in-out; }
+    42% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    44% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    48% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    50.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    51% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    51.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    52% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    52.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    53% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    53.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    54% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    54.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    55% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    55.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    56% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    56.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    57% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    57.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    58% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    58.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    59% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    59.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    60% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    60.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    61% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    61.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    62% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    62.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    63% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    63.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    64% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    64.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    65% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    65.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    66% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    66.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    67% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    67.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    68% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    68.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    69% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    69.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    70% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    70.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    71% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    71.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    72% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    72.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    73% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    73.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    74% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    74.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    75% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    75.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    76% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    76.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    77% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    77.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    78% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    78.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    79% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    79.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    80% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    80.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    81% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    81.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    82% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    82.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    83% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    83.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    84% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    84.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    85% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    85.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    86% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    86.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    87% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    87.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    88% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    88.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    89% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    89.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    90% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: ease-in-out; }
+    92% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    94% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    98% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: ease-in-out; }
+  }
+
+  @keyframes walker-knee-b {
+    0% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    0.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    1% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    1.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    2% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    2.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    3% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    3.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    4% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    4.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    5% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    5.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    6% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    6.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    7% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    7.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    8% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    8.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    9% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    9.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    10% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    10.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    11% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    11.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    12% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    12.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    13% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    13.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    14% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    14.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    15% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    15.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    16% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    16.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    17% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    17.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    18% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    18.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    19% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    19.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    20% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    20.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    21% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    21.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    22% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    22.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    23% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    23.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    24% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    24.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    25% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    25.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    26% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    26.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    27% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    27.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    28% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    28.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    29% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    29.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    30% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    30.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    31% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    31.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    32% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    32.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    33% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    33.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    34% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    34.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    35% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    35.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    36% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    36.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    37% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    37.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    38% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    38.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    39% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    39.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    40% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: ease-in-out; }
+    42% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    44% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    48% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    50.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    51% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    51.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    52% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    52.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    53% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    53.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    54% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    54.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    55% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    55.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    56% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    56.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    57% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    57.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    58% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    58.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    59% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    59.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    60% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    60.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    61% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    61.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    62% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    62.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    63% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    63.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    64% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    64.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    65% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    65.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    66% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    66.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    67% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    67.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    68% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    68.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    69% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    69.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    70% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    70.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    71% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    71.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    72% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    72.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    73% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    73.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    74% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    74.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    75% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    75.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    76% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    76.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    77% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    77.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    78% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    78.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    79% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    79.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    80% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    80.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    81% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    81.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    82% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    82.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    83% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    83.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    84% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    84.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    85% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    85.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    86% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: linear; }
+    86.5% { transform: rotate(calc(var(--step-amp) * -0.535)); animation-timing-function: linear; }
+    87% { transform: rotate(calc(var(--step-amp) * -0.67)); animation-timing-function: linear; }
+    87.5% { transform: rotate(calc(var(--step-amp) * -1.5310121909832515)); animation-timing-function: linear; }
+    88% { transform: rotate(calc(var(--step-amp) * -1.9200527380153778)); animation-timing-function: linear; }
+    88.5% { transform: rotate(calc(var(--step-amp) * -0.949050569217464)); animation-timing-function: linear; }
+    89% { transform: rotate(calc(var(--step-amp) * -0.27)); animation-timing-function: linear; }
+    89.5% { transform: rotate(calc(var(--step-amp) * -0.335)); animation-timing-function: linear; }
+    90% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: ease-in-out; }
+    92% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    94% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    98% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(calc(var(--step-amp) * -0.4)); animation-timing-function: ease-in-out; }
+  }
+
+  @keyframes walker-arm-b {
+    0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    1% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    3% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    5% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    7% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    9% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    11% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    13% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    15% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    17% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    19% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    21% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    23% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    25% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    27% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    29% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    31% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    33% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    35% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    37% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    39% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    40% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    44% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    48% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    51% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    53% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    55% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    57% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    59% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    61% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    63% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    65% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    67% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    69% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    71% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    73% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    75% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    77% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    79% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    81% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    83% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    85% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    87% { transform: rotate(calc(var(--step-amp) * 0.6)); animation-timing-function: linear; }
+    89% { transform: rotate(calc(var(--step-amp) * -0.6)); animation-timing-function: cubic-bezier(0.2, 0, 0.45, 1); }
+    90% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    94% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    98% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+  }
+
+  /* Below md the search box is capped at 448px wide, so the 200px walk
+     would cross the placeholder text. Keep him in the clear strip to its
+     right. The stride stays at full desktop amplitude on purpose: his
+     ground speed drops with the shorter walk, but shrinking the step
+     made the feet barely move and he read as gliding instead of walking. */
+  @media (max-width: 767px) {
+    .search-glow {
+      --walk-dist: 48px;
+    }
+  }
+
+  /* Under 360px the placeholder text fills the whole box, so there is no
+     clear strip for him to walk in. */
+  @media (max-width: 359px) {
+    .walker {
+      display: none;
+    }
+  }
   .textarea {
     @apply input min-h-[100px] resize-y;
     overflow: auto;
@@ -199,9 +1149,19 @@
            transition-colors duration-200;
   }
 
+  /* Plain CSS for the hover state: @apply-ing hover utilities here alongside
+     a .card.card-hover selector created a circular dependency in Tailwind. */
   .card-hover {
-    @apply card hover:shadow-[var(--shadow-md)] hover:border-[var(--color-border-strong)];
-    @apply group-hover:shadow-[var(--shadow-md)] group-hover:border-[var(--color-border-strong)];
+    @apply card;
+    transition: transform var(--transition-normal), box-shadow var(--transition-normal),
+      border-color var(--transition-normal), background-color var(--transition-normal);
+  }
+
+  .card-hover:hover,
+  .group:hover .card-hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+    border-color: var(--color-border-strong);
   }
 
   .feature-card {
@@ -254,6 +1214,13 @@
     @apply menu-item text-[var(--color-danger)] hover:bg-[var(--color-danger-light)];
   }
 
+  .dialog-content,
+  .menu-dropdown,
+  .menu-dropdown-upward,
+  .toast {
+    box-shadow: var(--shadow-lg), var(--shadow-glow);
+  }
+
   .tag {
     @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium
            bg-[var(--color-badge-bg)] text-[var(--color-badge-text)] rounded-full;
@@ -269,7 +1236,7 @@
   }
 
   .toast {
-    @apply fixed bottom-6 right-6 z-[var(--z-toast)] flex items-center gap-3 px-4 py-3
+    @apply fixed bottom-6 right-6 z-[var(--z-toast)] flex items-center gap-3 px-4 py-3 max-w-[calc(100vw-3rem)]
            bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-lg shadow-[var(--shadow-lg)]
            animate-in slide-in-from-bottom-4 fade-in-0 duration-300;
   }
@@ -290,30 +1257,25 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2;
   }
 
+  /* Only the shadow animates, so the hover scale on .fab keeps working. */
+  .fab {
+    overflow: hidden;
+    animation: fab-glow 2.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes fab-glow {
+    from { box-shadow: 0 8px 24px var(--glow-strong); }
+    to { box-shadow: 0 8px 38px var(--glow-stronger); }
+  }
+
   .tooltip {
     @apply absolute right-0 mt-2 w-max max-w-xs px-2 py-1 rounded-md text-sm text-[var(--color-text-primary)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] opacity-0 transition-opacity duration-150
            pointer-events-none shadow-[var(--shadow-sm)];
   }
 
-  .tooltip-hover {
-    @apply tooltip appear-after-[0.3s];
-  }
-
-  .appear-after {
-    animation: appear-after var(--transition-normal) ease-out forwards;
-  }
-
-  @keyframes appear-after {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
   .animate-in {
     animation: animateIn var(--transition-normal) forwards;
   }
@@ -337,12 +1299,95 @@
     }
   }
 
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  /* No forwards fill: after the entrance ends, hover transforms on the
+     element must stay free to apply. */
+  .animate-item-in {
+    animation: item-in 0.35s ease-out;
   }
 
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+  @keyframes item-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-item-in,
+    .fab {
+      animation: none;
+    }
+
+    .search-glow::before {
+      animation: none;
+    }
+
+    .walker {
+      display: none;
+    }
+
+    .btn-primary::after,
+    .fab::after,
+    .btn-secondary::after,
+    .btn-ghost::after,
+    .btn-danger::after,
+    .btn-icon::after,
+    .menu-item::after,
+    .menu-item-danger::after,
+    .btn-sheen::after {
+      display: none;
+    }
+
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .btn-ghost,
+    .btn-danger,
+    .btn-icon,
+    .card,
+    .card-hover,
+    .fab {
+      transition: none;
+    }
+  }
+
+}
+
+/* The search ring already marks focus, so drop the generic 3px focus halo
+   on this input — under the rotating ring it reads as a second, offset
+   border. Keep only the soft glow shadow. Unlayered so it beats the
+   Tailwind focus ring utilities. */
+.search-glow .input:focus {
+  box-shadow: var(--shadow-glow);
+}
+
+/* Unlayered on purpose: this must beat the Tailwind rotate/scale and
+   transition-all utilities on the theme toggle icons, which a layered
+   rule cannot do. Explicit property list (not `all`) plus will-change
+   keeps the hover tilt and the theme crossfade on the compositor instead
+   of re-rasterizing the SVG every frame, which read as a stutter. */
+button[aria-label="Toggle theme"] svg {
+  transition: transform 0.45s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.3s ease;
+  will-change: transform;
+}
+
+button[aria-label="Toggle theme"]:hover svg {
+  transform: rotate(16deg) scale(1.18);
+}
+
+/* The hidden icon must keep its utility rotate/scale while hovered, or the
+   tilt above pins it and the click morph collapses to a plain fade. This
+   repeats the utility transform composition (same specificity as the hover
+   rule, later in the file) so the hidden icon's transform follows its
+   rotate/scale classes. */
+button[aria-label="Toggle theme"] svg.opacity-0 {
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[aria-label="Toggle theme"] svg {
+    transition: none;
+  }
+
+  button[aria-label="Toggle theme"]:hover svg {
+    transform: none;
   }
 }
