@@ -1448,7 +1448,7 @@ export default function App() {
               About
             </button>
             <span className="w-px h-3 bg-border mx-1" />
-            <span className="text-text-muted">v1.0.0</span>
+            <span className="text-text-muted">v1.3</span>
             <span className="w-px h-3 bg-border mx-1" />
             <span className="text-text-muted">PWA ready</span>
           </div>

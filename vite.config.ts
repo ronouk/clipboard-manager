@@ -31,11 +31,16 @@ const serverConfig: ServerOptions = {
 // > PAGES_BASE_PATH (GitHub Pages CI) > default project path.
 const base = process.env.BASE_PATH || process.env.PAGES_BASE_PATH || '/clipboard-manager/'
 
+// Capacitor builds skip the PWA plugin: assets are bundled inside the APK and
+// served locally, so a service worker adds nothing but stale-shell risk — an
+// updated APK can keep serving the previous version's cached index and assets.
+const isCapacitorBuild = process.env.BUILD_TARGET === 'capacitor'
+
 export default defineConfig({
   base,
   plugins: [
     react(),
-    VitePWA({
+    ...(isCapacitorBuild ? [] : [VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
@@ -63,7 +68,7 @@ export default defineConfig({
           }
         ]
       }
-    })
+    })]),
   ],
   server: serverConfig,
   preview: {

@@ -60,6 +60,7 @@ $env:ANDROID_KEY_ALIAS = "clipboard"
 # --- 1. Build web assets with a relative base so they load under file:// ---
 Write-Host "Building web assets (BASE_PATH=./) ..." -ForegroundColor Cyan
 $env:BASE_PATH = './'
+$env:BUILD_TARGET = 'capacitor'
 & npm run build
 if ($LASTEXITCODE -ne 0) { throw 'vite build failed' }
 
