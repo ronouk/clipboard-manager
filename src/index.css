@@ -101,6 +101,10 @@
     margin: 0;
     overflow-x: hidden;
     transition: background-color var(--transition-normal), color var(--transition-normal);
+    /* Keep content below the status bar (top) and above the navigation bar (bottom)
+       in Android WebView. env() returns 0 on desktop browsers. */
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   ::selection {

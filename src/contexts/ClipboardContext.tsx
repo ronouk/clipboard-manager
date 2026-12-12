@@ -22,7 +22,6 @@ import {
   captureClipboardNow,
   startClipboardMonitor,
   stopClipboardMonitor,
-  setLastClipboardText,
   readClipboard,
 } from '../services/clipboard-service'
 import {
@@ -70,6 +69,12 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
   // focus only records the current clipboard (without adding it) so a page
   // refresh never re-adds the same item.
   const seededRef = useRef(false)
+
+  // Last clipboard text we have handled, kept in memory only. It must not be
+  // persisted: a stored value survives item deletion, and the dedup check
+  // would then silently swallow a genuine re-copy of the same text.
+  const lastSeenTextRef = useRef('')
+
 
   // Persist the permission decision so the prompt isn't shown on every refresh.
   const setClipboardPermissionWithPersist = useCallback(
@@ -146,10 +151,40 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
     }
   }, [user, authLoading])
 
-  const handleNewClipboardContent = useCallback(async (text: string) => {
+  const handleNewClipboardContent = useCallback(async (
+    text: string,
+    force = false,
+  ) => {
     if (!text.trim()) return
-    // Skip if this text is already the most recent item (avoids duplicates).
-    if (itemsRef.current[0]?.text === text) return
+    // Polling reports the current clipboard every tick — ignore unchanged
+    // text. A forced report comes from a real clipboardchange event (the
+    // user copied again), so identical text must go through: the item may
+    // have been deleted from the list since we last saw that text. A
+    // deleted current item no longer matches here because deleting it
+    // cleared the clipboard (see deleteItemAction).
+    if (!force && text === lastSeenTextRef.current) return
+    lastSeenTextRef.current = text
+
+    // Text already in the list: don't add a duplicate. Bring the existing
+    // item back to the front by refreshing its timestamp. Bookmark and
+    // tags stay as they are.
+    const existingIndex = itemsRef.current.findIndex((i) => i.text === text)
+    if (existingIndex === 0) return
+    if (existingIndex > 0) {
+      const existing = itemsRef.current[existingIndex]
+      const bumped: ClipboardItem = { ...existing, timestamp: Date.now() }
+      try {
+        if (userRef.current) {
+          await saveItemToCloud(userRef.current.uid, bumped)
+        } else {
+          await updateItem(bumped.id, bumped.text, bumped.tags)
+        }
+        upsertItem(bumped)
+      } catch (e) {
+        console.error('Failed to refresh clipboard item:', e)
+      }
+      return
+    }
 
     const newItem: ClipboardItem = {
       id: generateClipboardID(),
@@ -218,7 +253,7 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
       if (!seededRef.current) {
         try {
           const text = await readClipboard()
-          if (text) setLastClipboardText(text)
+          if (text) lastSeenTextRef.current = text
         } catch {
           // Permission may not be granted yet
         }
@@ -231,6 +266,13 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
 
       if (clipboardPermission === 'granted') {
         startClipboardMonitor(handleNewClipboardContent)
+        // Check immediately on return instead of waiting for the next poll
+        // tick. One retry covers a read that races the focus transition.
+        const text = await captureClipboardNow(handleNewClipboardContent)
+        if (!text) {
+          await new Promise((resolve) => setTimeout(resolve, 250))
+          await captureClipboardNow(handleNewClipboardContent)
+        }
       } else {
         try {
           const text = await captureClipboardNow(handleNewClipboardContent)
@@ -244,20 +286,17 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    const handleBlur = () => {
-      stopClipboardMonitor()
-    }
-
     if (document.hasFocus()) {
       handleFocus()
     }
 
+    // No blur handler: the monitor stays alive while unfocused so
+    // clipboardchange stays registered. Polling skips unfocused reads
+    // on its own.
     window.addEventListener('focus', handleFocus)
-    window.addEventListener('blur', handleBlur)
 
     return () => {
       window.removeEventListener('focus', handleFocus)
-      window.removeEventListener('blur', handleBlur)
       stopClipboardMonitor()
     }
   }, [clipboardPermission, handleNewClipboardContent, setClipboardPermissionWithPersist])
@@ -304,28 +343,51 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
   }, [user, upsertItem])
 
   const deleteItemAction = useCallback(async (id: string) => {
+    const existing = itemsRef.current.find((i) => i.id === id)
     if (user) {
       await deleteItemFromCloud(user.uid, id)
     } else {
       await deleteItem(id)
     }
     setItems((prev) => prev.filter((item) => item.id !== id))
+    // If the deleted text is what's on the clipboard right now, clear the
+    // clipboard too. Polling then reads empty after a plain leave-and-
+    // return (nothing resurrects), while a genuine re-copy in the source
+    // app differs from the cleared state and is captured — even across a
+    // page refresh, because the cleared clipboard seeds as empty.
+    if (existing) {
+      const clip =
+        existing.text === lastSeenTextRef.current
+          ? existing.text
+          : await readClipboard()
+      if (existing.text === clip) {
+        await writeClipboard('')
+        lastSeenTextRef.current = ''
+      }
+    }
   }, [user])
 
   const copyItemAction = useCallback(async (text: string) => {
     await writeClipboard(text)
-    setLastClipboardText(text)
+    lastSeenTextRef.current = text
   }, [])
 
   const clearHistoryAction = useCallback(async () => {
-    // Snapshot the current clipboard first so the clipboard monitor (which
-    // polls every second) doesn't re-add the current clipboard content after
-    // we clear items but before lastClipboardText is updated.
+    // Record the current clipboard text first so the clipboard monitor
+    // (which polls every second) doesn't re-add it right after we clear.
     try {
       const text = await readClipboard()
-      if (text) setLastClipboardText(text)
+      if (text) lastSeenTextRef.current = text
     } catch {
       // Ignore - clipboard permission may not be granted or insecure context.
+    }
+
+    if (
+      lastSeenTextRef.current &&
+      itemsRef.current.some((i) => i.text === lastSeenTextRef.current)
+    ) {
+      await writeClipboard('')
+      lastSeenTextRef.current = ''
     }
 
     try {
@@ -347,17 +409,20 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
   }, [user])
 
   const clearAllBookmarksAction = useCallback(async () => {
-    // Snapshot the current clipboard first so the clipboard monitor
-    // (which polls every second) doesn't re-add clipboard content
-    // after we clear bookmarked items but before lastClipboardText is updated.
+    // Record the current clipboard text first so the clipboard monitor
+    // (which polls every second) doesn't re-add it right after we clear.
     try {
       const text = await readClipboard()
-      if (text) setLastClipboardText(text)
+      if (text) lastSeenTextRef.current = text
     } catch {
       // Ignore - clipboard permission may not be granted or insecure context.
     }
 
     const bookmarked = items.filter((item) => item.bookmarked)
+    if (bookmarked.some((i) => i.text === lastSeenTextRef.current)) {
+      await writeClipboard('')
+      lastSeenTextRef.current = ''
+    }
     try {
       for (const item of bookmarked) {
         if (user) {

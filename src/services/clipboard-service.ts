@@ -1,19 +1,14 @@
-const STORAGE_KEY = 'clipboard-manager:lastText'
-
-let lastClipboardText = (() => {
-  if (typeof localStorage === 'undefined') return ''
-  try {
-    return localStorage.getItem(STORAGE_KEY) || ''
-  } catch {
-    return ''
-  }
-})()
 let clipboardMonitorInterval: number | null = null
 let isMonitoring = false
 let changeHandler: (() => void) | null = null
 // Suppress clipboardchange events triggered by our own programmatic writes
 // so copying an existing item back to the clipboard doesn't re-add it.
 let suppressChangeUntil = 0
+// Set when the clipboard changes while this document is unfocused (the user
+// copied in another app). Reads are not possible while unfocused, so the
+// next focused read is reported as forced: a real copy happened, even if
+// the text is identical to what we last saw.
+let writeWhileUnfocused = false
 
 export async function readClipboard(): Promise<string> {
   if (!navigator.clipboard) {
@@ -32,17 +27,23 @@ export async function writeClipboard(text: string): Promise<void> {
     throw new Error('Clipboard API not available')
   }
   suppressChangeUntil = Date.now() + 800
+  writeWhileUnfocused = false
   await navigator.clipboard.writeText(text)
 }
 
+// The service only reports what it reads; deciding whether the text is new
+// is the caller's job, since only the caller knows the current item list.
+// `force` is set for real clipboardchange events, which fire on every
+// copy — including re-copying text identical to the previous content.
 export async function captureClipboardNow(
-  onNewContent: (text: string) => void,
+  onNewContent: (text: string, force?: boolean) => void,
 ): Promise<string> {
   try {
     const text = await readClipboard()
-    if (text && text !== lastClipboardText) {
-      setLastClipboardText(text)
-      onNewContent(text)
+    if (text) {
+      const force = writeWhileUnfocused
+      writeWhileUnfocused = false
+      onNewContent(text, force)
     }
     return text
   } catch {
@@ -57,7 +58,7 @@ function isSecureContext(): boolean {
 }
 
 export function startClipboardMonitor(
-  onNewContent: (text: string) => void,
+  onNewContent: (text: string, force?: boolean) => void,
   intervalMs = 1000,
 ): void {
   if (isMonitoring) return
@@ -65,12 +66,10 @@ export function startClipboardMonitor(
 
   const handleRead = (force: boolean) => {
     void readClipboard().then((text) => {
-      if (!text || !text.trim()) return
       if (force && Date.now() < suppressChangeUntil) return // our own write
-      if (text !== lastClipboardText || force) {
-        setLastClipboardText(text)
-        onNewContent(text)
-      }
+      if (force && !document.hasFocus()) writeWhileUnfocused = true
+      if (!text || !text.trim()) return
+      onNewContent(text, force)
     })
   }
 
@@ -85,10 +84,9 @@ export function startClipboardMonitor(
     if (!document.hasFocus()) return
     await readClipboard().then((text) => {
       if (!text || !text.trim()) return
-      if (text !== lastClipboardText) {
-        setLastClipboardText(text)
-        onNewContent(text)
-      }
+      const force = writeWhileUnfocused
+      writeWhileUnfocused = false
+      onNewContent(text, force)
     }).catch(() => {
       // Ignore clipboard read errors (permission denied, insecure context, etc.)
     })
@@ -104,18 +102,8 @@ export function stopClipboardMonitor(): void {
     document.removeEventListener('clipboardchange', changeHandler)
     changeHandler = null
   }
+  writeWhileUnfocused = false
   isMonitoring = false
-}
-
-export function setLastClipboardText(text: string): void {
-  lastClipboardText = text
-  if (typeof localStorage !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEY, text)
-    } catch {
-      // Ignore storage errors
-    }
-  }
 }
 
 export { isSecureContext }

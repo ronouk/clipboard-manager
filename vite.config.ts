@@ -27,8 +27,9 @@ const serverConfig: ServerOptions = {
   }),
 }
 
-// GitHub Pages project site base path: /<repo-name>/
-const base = process.env.PAGES_BASE_PATH || '/clipboard-manager/'
+// Base path priority: BASE_PATH (Capacitor/Android release uses './' for relative assets)
+// > PAGES_BASE_PATH (GitHub Pages CI) > default project path.
+const base = process.env.BASE_PATH || process.env.PAGES_BASE_PATH || '/clipboard-manager/'
 
 export default defineConfig({
   base,
