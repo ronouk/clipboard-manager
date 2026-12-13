@@ -405,6 +405,7 @@ export function ClipboardProvider({ children }: { children: ReactNode }) {
         setError('Failed to clear clipboard history')
       }
       console.error('Failed to clear history:', e)
+      throw e
     }
   }, [user])
 

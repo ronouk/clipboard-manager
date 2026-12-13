@@ -22,6 +22,7 @@ import {
   Link,
   FileText,
   Check,
+  ChevronDown,
   User,
 } from 'lucide-react'
 import { useClipboard } from './contexts/ClipboardContext'
@@ -568,6 +569,10 @@ function ClipboardItemCard({
   const [showMenu, setShowMenu] = useState(false)
   const [copied, setCopied] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
+  const textWrapRef = useRef<HTMLDivElement>(null)
+  const heightAnimPendingRef = useRef(false)
+  const [textHeight, setTextHeight] = useState<number | undefined>(undefined)
+  const [animateTextHeight, setAnimateTextHeight] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const menuPanelRef = useRef<HTMLDivElement>(null)
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -606,6 +611,42 @@ function ClipboardItemCard({
     if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
     copyTimeoutRef.current = setTimeout(() => setCopied(false), 1600)
   }
+
+  const handleToggleExpand = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIsExpanded((prev) => !prev)
+      return
+    }
+    const el = textWrapRef.current
+    if (el) {
+      setTextHeight(el.offsetHeight)
+      setAnimateTextHeight(false)
+      heightAnimPendingRef.current = true
+    }
+    setIsExpanded((prev) => !prev)
+  }
+
+  useLayoutEffect(() => {
+    if (!heightAnimPendingRef.current) return
+    heightAnimPendingRef.current = false
+    const el = textWrapRef.current
+    if (!el) return
+    const targetHeight =
+      el.firstElementChild?.getBoundingClientRect().height ?? el.scrollHeight
+    const raf = requestAnimationFrame(() => {
+      setAnimateTextHeight(true)
+      setTextHeight(targetHeight)
+    })
+    const timeout = setTimeout(() => {
+      setTextHeight(undefined)
+      setAnimateTextHeight(false)
+    }, 420)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(timeout)
+    }
+  }, [isExpanded])
 
   const handleEdit = () => {
     setShowMenu(false)
@@ -671,19 +712,31 @@ function ClipboardItemCard({
               <span className="text-sm font-medium">Copied to clipboard</span>
             </div>
           ) : (
-            <p className="text-sm text-text-primary leading-relaxed break-all flex-1">{displayText}</p>
+            <div
+              ref={textWrapRef}
+              className="flex-1 overflow-hidden"
+              style={{
+                height: textHeight,
+                transition: animateTextHeight
+                  ? 'height 380ms cubic-bezier(0.16, 1, 0.3, 1)'
+                  : undefined,
+              }}
+            >
+              <p className="text-sm text-text-primary leading-relaxed break-all">{displayText}</p>
+            </div>
           )}
         </div>
 
         {item.text.length > 200 && !copied && (
           <button
-            onClick={(e) => {
-              e.stopPropagation()
-              setIsExpanded(!isExpanded)
-            }}
-            className="text-xs font-medium text-accent hover:text-accent-hover"
+            onClick={handleToggleExpand}
+            aria-expanded={isExpanded}
+            className="group/btn flex items-center gap-1 self-start -ml-3 -my-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-accent transition-colors hover:text-accent-hover hover:bg-[var(--color-accent-light)] active:bg-[var(--color-accent-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           >
             {isExpanded ? 'Show less' : 'Show more'}
+            <ChevronDown
+              className={`w-3.5 h-3.5 motion-safe:transition-transform motion-safe:duration-300 ${isExpanded ? 'rotate-180' : ''} ${isExpanded ? 'group-hover/btn:-translate-y-0.5' : 'group-hover/btn:translate-y-0.5'}`}
+            />
           </button>
         )}
 
@@ -814,6 +867,7 @@ export default function App() {
   const [editingItemText, setEditingItemText] = useState('')
   const [editingItemTags, setEditingItemTags] = useState<string[]>([])
   const [toast, setToast] = useState<{ open: boolean; message: string; type: 'success' | 'info' | 'danger' } | null>(null)
+  const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [clipboardConfirmationOpen, setClipboardConfirmationOpen] = useState(false)
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false)
@@ -861,11 +915,17 @@ export default function App() {
 
   const showToast = useCallback(
     (message: string, type: 'success' | 'info' | 'danger' = 'success') => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
       setToast({ open: true, message, type })
-      setTimeout(() => setToast(null), 3000)
+      toastTimeoutRef.current = setTimeout(() => setToast(null), 3000)
     },
     [],
   )
+
+  const handleCloseToast = useCallback(() => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
+    setToast(null)
+  }, [])
 
   const goHome = useCallback(() => {
     setAboutOpen('home')
@@ -917,6 +977,17 @@ export default function App() {
   const handleClearHistory = useCallback(() => {
     setClearConfirmOpen(true)
   }, [])
+
+  const handleConfirmClearHistory = useCallback(async () => {
+    try {
+      await clearHistory()
+      showToast('All history cleared', 'danger')
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      showToast(`Clear history failed: ${msg}`, 'danger')
+      console.error('Clear history failed:', e)
+    }
+  }, [clearHistory, showToast])
 
   const handleClearBookmarks = useCallback(async () => {
     try {
@@ -1509,7 +1580,7 @@ export default function App() {
         onClose={() => setClearConfirmOpen(false)}
         onConfirm={() => {
           setClearConfirmOpen(false)
-          clearHistory()
+          handleConfirmClearHistory()
         }}
         confirmLabel="Clear all"
         destructive
@@ -1538,14 +1609,12 @@ export default function App() {
         confirmLabel="Sign out"
         icon={LogOut}
       />
-      {toast && (
-        <Toast
-          open={toast.open}
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
+      <Toast
+        open={toast !== null}
+        message={toast?.message ?? ''}
+        type={toast?.type ?? 'success'}
+        onClose={handleCloseToast}
+      />
     </div>
   )
 }

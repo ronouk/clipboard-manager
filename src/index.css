@@ -33,6 +33,7 @@
   --shadow-sm: 0 1px 2px rgba(34, 197, 94, 0.05);
   --shadow-md: 0 4px 12px rgba(34, 197, 94, 0.1);
   --shadow-lg: 0 8px 24px rgba(34, 197, 94, 0.12);
+  --shadow-toast: 0 12px 32px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.06);
   --shadow-focus: 0 0 0 3px var(--color-accent-focus);
   --shadow-glow: 0 4px 16px var(--glow-strong);
   --shadow-glow-lg: 0 8px 32px var(--glow-stronger);
@@ -82,6 +83,7 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
   --shadow-focus: 0 0 0 3px var(--color-accent-focus);
   --shadow-glow: 0 4px 16px var(--glow-strong);
   --shadow-glow-lg: 0 8px 32px var(--glow-stronger);
@@ -1216,8 +1218,7 @@
 
   .dialog-content,
   .menu-dropdown,
-  .menu-dropdown-upward,
-  .toast {
+  .menu-dropdown-upward {
     box-shadow: var(--shadow-lg), var(--shadow-glow);
   }
 
@@ -1237,21 +1238,44 @@
 
   .toast {
     @apply fixed bottom-6 right-6 z-[var(--z-toast)] flex items-center gap-3 px-4 py-3 max-w-[calc(100vw-3rem)]
-           bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-lg shadow-[var(--shadow-lg)]
-           animate-in slide-in-from-bottom-4 fade-in-0 duration-300;
+           bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-2xl
+           text-[var(--color-text-primary)];
+    /* Plain declaration: the shadow-[var(...)] utility only sets the shadow colour in Tailwind. */
+    box-shadow: var(--shadow-toast);
   }
 
-  .toast-success {
-    @apply toast border-l-4 border-[var(--color-accent)];
+  .toast-icon {
+    @apply w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0;
   }
 
-  .toast-info {
-    @apply toast border-l-4 border-[var(--color-info)];
+  .toast-icon-success {
+    @apply bg-[var(--color-accent-light)] text-[var(--color-accent)];
   }
 
-  .toast-danger {
-    @apply toast border-l-4 border-[var(--color-danger)];
-    box-shadow: var(--shadow-lg), var(--shadow-danger-glow);
+  .toast-icon-danger {
+    @apply bg-[var(--color-danger-light)] text-[var(--color-danger)];
+  }
+
+  .toast-icon-info {
+    @apply bg-[var(--color-info-light)] text-[var(--color-info)];
+  }
+
+  .toast-enter {
+    animation: toast-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .toast-exit {
+    animation: toast-out 220ms ease-in forwards;
+  }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes toast-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(8px) scale(0.97); }
   }
 
   .fab {
@@ -1317,7 +1341,9 @@
 
   @media (prefers-reduced-motion: reduce) {
     .animate-item-in,
-    .fab {
+    .fab,
+    .toast-enter,
+    .toast-exit {
       animation: none;
     }
 
