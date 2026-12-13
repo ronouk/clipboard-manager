@@ -1,10 +1,10 @@
-import { CheckCircle, Info } from 'lucide-react'
+import { AlertTriangle, CheckCircle, Info } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 interface ToastProps {
   open: boolean
   message: string
-  type?: 'success' | 'info'
+  type?: 'success' | 'info' | 'danger'
   onClose: () => void
 }
 
@@ -16,11 +16,12 @@ export function Toast({
 }: ToastProps): ReactNode {
   if (!open) return null
 
-  const Icon = type === 'success' ? CheckCircle : Info
+  const Icon = type === 'success' ? CheckCircle : type === 'danger' ? AlertTriangle : Info
+  const toastClass = type === 'success' ? 'toast-success' : type === 'danger' ? 'toast-danger' : 'toast-info'
 
   return (
     <div role="alert" aria-live="polite">
-      <div className={`toast ${type === 'success' ? 'toast-success' : 'toast-info'}`}>
+      <div className={`toast ${toastClass}`}>
         <Icon aria-hidden="true" className="w-4 h-4 shrink-0" />
         <span className="text-sm">{message}</span>
         <button onClick={onClose} aria-label="Dismiss" className="btn-icon -mr-1 shrink-0">

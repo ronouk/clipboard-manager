@@ -1249,6 +1249,11 @@
     @apply toast border-l-4 border-[var(--color-info)];
   }
 
+  .toast-danger {
+    @apply toast border-l-4 border-[var(--color-danger)];
+    box-shadow: var(--shadow-lg), var(--shadow-danger-glow);
+  }
+
   .fab {
     @apply fixed bottom-20 right-6 z-[var(--z-fab)] w-14 h-14 rounded-full
            bg-[var(--color-accent)] text-[var(--color-text-inverse)] flex items-center justify-center

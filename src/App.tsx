@@ -813,7 +813,7 @@ export default function App() {
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
   const [editingItemText, setEditingItemText] = useState('')
   const [editingItemTags, setEditingItemTags] = useState<string[]>([])
-  const [toast, setToast] = useState<{ open: boolean; message: string; type: 'success' | 'info' } | null>(null)
+  const [toast, setToast] = useState<{ open: boolean; message: string; type: 'success' | 'info' | 'danger' } | null>(null)
   const [clipboardConfirmationOpen, setClipboardConfirmationOpen] = useState(false)
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false)
@@ -860,7 +860,7 @@ export default function App() {
   }, [searchQuery])
 
   const showToast = useCallback(
-    (message: string, type: 'success' | 'info' = 'success') => {
+    (message: string, type: 'success' | 'info' | 'danger' = 'success') => {
       setToast({ open: true, message, type })
       setTimeout(() => setToast(null), 3000)
     },
@@ -887,7 +887,7 @@ export default function App() {
           updateItem(editingItemId, text, tags)
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e)
-          showToast(`Edit failed: ${msg}`, 'info')
+          showToast(`Edit failed: ${msg}`, 'danger')
           console.error('Edit failed:', e)
         }
       }
@@ -903,10 +903,10 @@ export default function App() {
     (id: string) => {
       try {
         deleteItem(id)
-        showToast('Item deleted', 'info')
+        showToast('Item deleted', 'danger')
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e)
-        showToast(`Delete failed: ${msg}`, 'info')
+        showToast(`Delete failed: ${msg}`, 'danger')
         console.error('Delete failed:', e)
       }
       setDeleteConfirmId(null)
@@ -921,17 +921,17 @@ export default function App() {
   const handleClearBookmarks = useCallback(async () => {
     try {
       await clearAllBookmarks()
-      showToast('All bookmarks cleared', 'info')
+      showToast('All bookmarks cleared', 'danger')
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
-      showToast(`Clear bookmarks failed: ${msg}`, 'info')
+      showToast(`Clear bookmarks failed: ${msg}`, 'danger')
       console.error('Clear bookmarks failed:', e)
     }
   }, [clearAllBookmarks, showToast])
 
   useEffect(() => {
     if (syncError) {
-      showToast(syncError, 'info')
+      showToast(syncError, 'danger')
     }
   }, [syncError, showToast])
 
@@ -950,7 +950,7 @@ export default function App() {
       } catch (e: any) {
         showToast(
           e?.message || 'Sign-in failed — add this domain to Firebase authorized domains.',
-          'info',
+          'danger',
         )
       }
     },
@@ -960,7 +960,7 @@ export default function App() {
   const handleGrantClipboard = useCallback(async () => {
     const granted = await requestClipboardAccess()
     if (!granted) {
-      showToast('Clipboard access was not granted', 'info')
+      showToast('Clipboard access was not granted', 'danger')
     }
   }, [requestClipboardAccess, showToast])
 
